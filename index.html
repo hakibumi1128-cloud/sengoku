@@ -1835,7 +1835,7 @@
   function canReachAttack(id,clan){
     const ps=gameState.provinces, target=ps[id];
     if(!target || target.owner===clan || protectedRelation(clan,target.owner))return false;
-    const allowed=p=>p.owner===clan || gameState.overlords?.[p.owner]===clan;
+    const allowed=p=>p.owner===clan || gameState.overlords?.[p.owner]===clan || effectiveRelation(gameState,clan,p.owner)==="同盟";
     const queue=Object.values(ps).filter(p=>p.owner===clan).map(p=>p.id), seen=new Set(queue);
     for(let i=0;i<queue.length;i++){
       for(const next of ps[queue[i]].adj||[]){
@@ -2231,7 +2231,7 @@
     const totalKoku = Object.values(gameState.provinces).filter(p => p.owner === prov.owner).reduce((sum, p) => sum + Number(p.kokudaka || 0), 0);
     const titleText = [rank, post, titles(prov.owner).courtOffice].filter(v => v && v !== "なし" && v !== "未確認").join("・");
     document.getElementById("pop-prov-owner").textContent =
-      [prov.name, titleText, ...(specialIncome195(gameState,prov).amount?[`${specialIncome195(gameState,prov).name}：月収＋${specialIncome195(gameState,prov).amount}貫`]:[]), `総石高：${formatKoku(totalKoku)}`, isOwn ? "自領" : (adjOk ? "隣接" : alliedReach ? "臣従領経由" : ""), isOwn ? "" : relationLabel(prov.owner)].filter(Boolean).join(" | ");
+      [prov.name, titleText, ...(specialIncome195(gameState,prov).amount?[`${specialIncome195(gameState,prov).name}：月収＋${specialIncome195(gameState,prov).amount}貫`]:[]), `総石高：${formatKoku(totalKoku)}`, isOwn ? "自領" : (adjOk ? "隣接" : alliedReach ? "同盟・臣従領経由" : ""), isOwn ? "" : relationLabel(prov.owner)].filter(Boolean).join(" | ");
 
     const grid = document.getElementById("pop-actions-grid");
     grid.innerHTML = "";
@@ -2437,7 +2437,7 @@
       }
       // 隣接国制限：接していない国への進軍は不可
       if (!canReachAttack(mv.provId, mv.actor)) {
-        logs.push(`${mv.actor}による${mv.provName}への進軍は、自領・臣従領に接していないため見送られた。`);
+        logs.push(`${mv.actor}による${mv.provName}への進軍は、自領・臣従領・同盟領から到達できないため見送られた。`);
         continue;
       }
 
