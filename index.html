@@ -834,6 +834,7 @@
   #history-panel .panel-body *,#right-panel .panel-body * {max-width:100%;min-width:0;overflow-wrap:anywhere;}
   #history-panel .panel-body h2,#history-panel .panel-body h3,#right-panel .panel-body h2,#right-panel .panel-body h3 {font-size:12px;}
 }
+  .attack-failure224 {position:absolute;transform:translate(-50%,-50%);z-index:5;pointer-events:none;white-space:nowrap;color:#c71920;background:none;border:none;padding:0;font-family:var(--font-sans);font-weight:900;font-size:20px;letter-spacing:0.08em;}
 </style>
 </head>
 <body>
@@ -1848,6 +1849,20 @@
   // 6. 半透明勢力図オーバーレイ＆3ヶ国以上勢力の大文字太字表示
   // =========================================================================
   CLAN_COLORS["京極家"]="#367f91";CLAN_COLORS["浅野家"]="#9256a8";CLAN_COLORS["中村家"]="#4b8750";
+  let failedAttack224 = null;
+  function showFailedAttack224(id) {
+    const def=PROVINCE_DEFS.find(d=>d.id===id);
+    const world=document.getElementById("map-world");
+    if(!def||!world)return;
+    world.querySelector(".attack-failure224")?.remove();
+    const el=document.createElement("div");
+    el.className="attack-failure224";
+    el.textContent="攻撃失敗";
+    el.style.left=(def.cx/MAP_W*100)+"%";
+    el.style.top=(def.cy/MAP_H*100)+"%";
+    world.appendChild(el);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>el.remove(),1000)));
+  }
   function renderMapOverlay() {
     if (!mapImg || !mapLabel || !mapCanvas || !gameState) return;
     if(mapVariants)[mapImg,mapLabel,mapWall]=mapVariants[gameState.provinces["p89_松本"]?1:0];
@@ -2433,12 +2448,12 @@
       const warKey = `${mv.actor}->${prevOwner}`;
       const surprise=!hostileOrWar(mv.actor,prevOwner);
       if(surprise) applySurprisePenalty(mv.actor,prevOwner,logs);
-      const dispatched=aidOrders(prov).filter(o=>aidDispatchCount(o.clan,prov)>0);const held=defenseHolds(prov,mv.actor,surprise);battleLoss(prov,mv.actor,held,logs);for(const o of dispatched)consumeAid206(o.clan,logs);if(held){logs.push(`${mv.actor}の${prov.name}侵攻は防衛軍に撃退された。`);continue;}
+      const dispatched=aidOrders(prov).filter(o=>aidDispatchCount(o.clan,prov)>0);const held=defenseHolds(prov,mv.actor,surprise);battleLoss(prov,mv.actor,held,logs);for(const o of dispatched)consumeAid206(o.clan,logs);if(held){if(mv.actor===gameState.playerClan)failedAttack224=prov.id;logs.push(`${mv.actor}の${prov.name}侵攻は防衛軍に撃退された。`);continue;}
       prov.owner = mv.actor;
       logs.push(`${mv.actor}が隣接する${mv.provName}へ進軍し、${prevOwner}の守りを破って${mv.provName}を掌握した。`);
     }
 
-    for(const o of orders){if(attacked||joint.has(o.id))continue;const p=gameState.provinces[o.id];if(!p||!aidOrders(p).some(x=>x.clan===o.clan))continue;const old=p.owner;attacked=true;const requester=gameState.playerClan;const surprise=!hostileOrWar(requester,old);if(surprise)applySurprisePenalty(requester,old,logs);gameState.soloAid=o;const held=defenseHolds(p,o.clan,surprise);battleLoss(p,o.clan,held,logs);delete gameState.soloAid;consumeAid206(o.clan,logs);if(!held)p.owner=requester;logs.push(`${o.clan}の援軍が${p.name}を攻撃：${held?"撃退":`${requester}が占領`}。`);}
+    for(const o of orders){if(attacked||joint.has(o.id))continue;const p=gameState.provinces[o.id];if(!p||!aidOrders(p).some(x=>x.clan===o.clan))continue;const old=p.owner;attacked=true;const requester=gameState.playerClan;const surprise=!hostileOrWar(requester,old);if(surprise)applySurprisePenalty(requester,old,logs);gameState.soloAid=o;const held=defenseHolds(p,o.clan,surprise);battleLoss(p,o.clan,held,logs);delete gameState.soloAid;consumeAid206(o.clan,logs);if(!held)p.owner=requester;else failedAttack224=p.id;logs.push(`${o.clan}の援軍が${p.name}を攻撃：${held?"撃退":`${requester}が占領`}。`);}
     gameState.aidOrders=[];
     if (canDiplomacy("北条家") && /越相同盟|北条[^。；;\n]*(?:婚姻|縁組|政略結婚|結婚|同盟)|(?:婚姻|縁組|政略結婚|結婚)[^。；;\n]*北条/.test(combinedText)) {
       if (gameState.playerClan !== "北条家") {
@@ -2718,6 +2733,7 @@
   async function advanceTurn(customTextIfAny) {
     if(aiBusy||gameState.endingKind||document.getElementById("ending-dialog"))return; setBusy(true);
     try {
+    failedAttack224=null;
     let before = gameState.advisorBaseline || advisorSnapshot();
     let actionLogs = [];
     pushUndo();
@@ -2827,6 +2843,7 @@
     (gameState.chats[advisor] ||= []).push({sender:advisor,isMe:false,text:`${gameState.year}年${gameState.month}月のご報告です。\n${paragraphs.join("\n\n")}`});
     storyEntryIndex = gameState.stories.length - 1;
     syncAllUI();
+    if(failedAttack224){showFailedAttack224(failedAttack224);failedAttack224=null;}
     } finally {setBusy(false);}
   }
 
