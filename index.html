@@ -1502,7 +1502,7 @@
     st.historicalSeenClans=[...new Set([...(st.historicalSeenClans||[]),...Object.values(st.provinces).map(p=>p.owner)])];
   }
   function historicalDisabled(st,ev){return !!st.disabledHistorical?.includes(ev.id);}
-  function scenarioState(clan){if(clan==="長尾家")clan="上杉家";Object.assign(DAIMYO_INFO,JSON.parse(JSON.stringify(BASE_PROFILES)));const st=createInitialState(clan);recordHistoricalClans(st);vassal(st,"波多野家","三好家");for(const ev of HISTORICAL_EVENTS){if(ev.year*12+ev.month>(scenario[0]===1616?1600*12+9:scenario[0]*12+scenario[1]))break;if(scenario[0]===1582&&["ev_honnoji_1582","ev_yamazaki94"].includes(ev.id))continue;st.year=ev.year;st.month=ev.month;expireTreaties(st);if(ev.checkOccurrence(st).occurred){st.triggeredEvents.push(ev.id);ev.applyEffect(st);recordHistoricalClans(st);}}st.year=scenario[0];st.month=scenario[1];expireTreaties(st);if(scenario[0]===1582){split94(st,true);ally94(st,"上杉家","伊達家",24);give(st,"北条家","南下総");st.triggeredEvents.push("ev_honnoji_1582");}else if(scenario[0]===1616)moriStart183(st);else if(scenario[0]===1615)osakaStart179(st);else if(scenario[0]<1600)scenarioAdjust(st);if(scenario[0]>=1575&&scenario[0]<1600)st.titles["毛利家"].post="副将軍";recordHistoricalClans(st);st.vassalSince={};for(const [c,l] of Object.entries(st.overlords))st.vassalSince[c]={lord:l,since:monthIndex(st)};st.eraLabel=`${st.year}年${st.month}月 ${scenario[2]}`;const k=Object.values(st.provinces).filter(p=>p.owner===clan).reduce((a,p)=>a+p.kokudaka,0);st.gold=initialGold(st,clan);st.troops=Math.floor(k*0.025);st.stories=[{id:"scenario",year:st.year,month:st.month,eraLabel:st.eraLabel,title:clan+"の船出",body:st.eraLabel+"。新たな戦国の歴史を刻む。"}];const prof=clan==="毛利家"?{...DAIMYO_INFO[clan],advisor:st.year>=1593?"福原広俊":"福原貞俊"}:clan==="三好家"&&st.triggeredEvents.includes("ev_miyoshi_death_1564")?{...DAIMYO_INFO[clan],leader:"三好義継"}:DAIMYO_INFO[clan]||getDaimyoProfile(clan);st.chats={[prof.advisor]:[{sender:prof.advisor,isMe:false,text:prof.leader+"様、何なりとお申し付けください。"}]};if(scenario[0]===1560){renameClanState(st,"上杉家","長尾家");if(st.playerClan==="長尾家")st.chats={[prof.advisor]:[{sender:prof.advisor,isMe:false,text:"長尾景虎様、何なりとお申し付けください。"}]};}st.gold=initialGold(st,st.playerClan);st.regionalPools={};initArmies(st);st.live194=true;st.limitExempt194=armyKoku(st,st.playerClan)<100000||Object.values(st.provinces).filter(p=>p.owner===st.playerClan).length<=2;st.smallClanBonus=armyKoku(st,st.playerClan)<100000;st.goodwillDiscount209=st.smallClanBonus;return st;}
+  function scenarioState(clan){if(clan==="長尾家")clan="上杉家";Object.assign(DAIMYO_INFO,JSON.parse(JSON.stringify(BASE_PROFILES)));const st=createInitialState(clan);recordHistoricalClans(st);vassal(st,"波多野家","三好家");for(const ev of HISTORICAL_EVENTS){if(ev.year*12+ev.month>(scenario[0]===1616?1600*12+9:scenario[0]*12+scenario[1]))break;if(scenario[0]===1582&&["ev_honnoji_1582","ev_yamazaki94"].includes(ev.id))continue;st.year=ev.year;st.month=ev.month;expireTreaties(st);if(ev.checkOccurrence(st).occurred){st.triggeredEvents.push(ev.id);ev.applyEffect(st);recordHistoricalClans(st);}}st.year=scenario[0];st.month=scenario[1];expireTreaties(st);if(scenario[0]===1582){split94(st,true);ally94(st,"上杉家","伊達家",24);give(st,"北条家","南下総");st.triggeredEvents.push("ev_honnoji_1582");}else if(scenario[0]===1616)moriStart183(st);else if(scenario[0]===1615)osakaStart179(st);else if(scenario[0]<1600)scenarioAdjust(st);if(scenario[0]>=1575&&scenario[0]<1600)st.titles["毛利家"].post="副将軍";recordHistoricalClans(st);st.vassalSince={};for(const [c,l] of Object.entries(st.overlords))st.vassalSince[c]={lord:l,since:monthIndex(st)};st.eraLabel=`${st.year}年${st.month}月 ${scenario[2]}`;const k=Object.values(st.provinces).filter(p=>p.owner===clan).reduce((a,p)=>a+p.kokudaka,0);st.gold=initialGold(st,clan);st.troops=Math.floor(k*0.025);st.stories=[{id:"scenario",year:st.year,month:st.month,eraLabel:st.eraLabel,title:clan+"の船出",body:st.eraLabel+"。新たな戦国の歴史を刻む。"}];const prof=clan==="毛利家"?{...DAIMYO_INFO[clan],advisor:st.year>=1593?"福原広俊":"福原貞俊"}:clan==="三好家"&&st.triggeredEvents.includes("ev_miyoshi_death_1564")?{...DAIMYO_INFO[clan],leader:"三好義継"}:DAIMYO_INFO[clan]||getDaimyoProfile(clan);st.chats={[prof.advisor]:[{sender:prof.advisor,isMe:false,text:prof.leader+"様、何なりとお申し付けください。"}]};if(scenario[0]===1560){renameClanState(st,"上杉家","長尾家");if(st.playerClan==="長尾家")st.chats={[prof.advisor]:[{sender:prof.advisor,isMe:false,text:"長尾景虎様、何なりとお申し付けください。"}]};}st.gold=initialGold(st,st.playerClan);st.regionalPools={};initArmies(st);st.live194=true;st.limitExempt194=armyKoku(st,st.playerClan)<100000||Object.values(st.provinces).filter(p=>p.owner===st.playerClan).length<=2;st.defenseExempt228=st.limitExempt194&&armyKoku(st,st.playerClan)<1000000;st.smallClanBonus=armyKoku(st,st.playerClan)<100000;st.goodwillDiscount209=st.smallClanBonus;return st;}
   // =========================================================================
   // 4. 白地図（線画）と、事前に切り出した国領域データの読込
   // =========================================================================
@@ -1752,7 +1752,7 @@
   function initArmies(st){if(st.regionalPools&&Object.keys(st.regionalPools).length&&st.live194){for(const c of new Set(Object.values(st.provinces).map(p=>p.owner)))armyRegions(st,c);return;}st.aid=0;st.aidGroups=[];st.armies={};st.regionalPools={};for(const c of new Set(Object.values(st.provinces).map(p=>p.owner)))st.armies[c]=Math.floor(armyKoku(st,c)*0.025);st.troops=st.armies[st.playerClan]||0;for(const c of Object.keys(st.armies))armyRegions(st,c);}
   function armyGet(st,c){return armyRegions(st,c).reduce((n,g)=>n+g.n,0);}
   function armySet(st,c,n){const gs=armyRegions(st,c),old=gs.reduce((a,g)=>a+g.n,0);n=Math.min(armyCap(st,c),Math.max(0,Math.floor(n)));if(n===old)return;let left=n;for(let i=0;i<gs.length;i++){const g=gs[i];const v=Math.min(regionalCap(st,c,g.koku),i===gs.length-1?left:Math.floor(n*(old?g.n/old:g.koku/Math.max(1,armyKoku(st,c)))));g.n=v;left-=v;}for(const g of gs){const add=Math.min(left,regionalCap(st,c,g.koku)-g.n);g.n+=add;left-=add;}saveRegions(st,c,gs);}
-  function updateSmallClanBonus(st){if(st.goodwillDiscount209&&armyKoku(st,st.playerClan)>=1000000)st.goodwillDiscount209=false;if(armyKoku(st,st.playerClan)>1000000)st.limitExempt194=false;if(st.smallClanBonus&&armyKoku(st,st.playerClan)>1000000)st.smallClanBonus=false;}
+  function updateSmallClanBonus(st){if(st.defenseExempt228===undefined)st.defenseExempt228=!!st.limitExempt194;if(armyKoku(st,st.playerClan)>=1000000)st.defenseExempt228=false;if(st.goodwillDiscount209&&armyKoku(st,st.playerClan)>=1000000)st.goodwillDiscount209=false;if(armyKoku(st,st.playerClan)>1000000)st.limitExempt194=false;if(st.smallClanBonus&&armyKoku(st,st.playerClan)>1000000)st.smallClanBonus=false;}
   function smallClanFactor(st,c){updateSmallClanBonus(st);return st.smallClanBonus&&c===st.playerClan?4:1;}
   function recoverArmies(st){for(const c of new Set(Object.values(st.provinces).map(p=>p.owner))){const gs=armyRegions(st,c);for(const g of gs)g.n=Math.max(g.n,Math.min(Math.floor(g.koku*.035),g.n+Math.floor(g.koku*.0005)*smallClanFactor(st,c)));saveRegions(st,c,gs);}}
   function totalArmy(st,c){return armyGet(st,c)+(c===st.playerClan?(st.aid||0):0);}
@@ -2505,11 +2505,11 @@
     return {name:(t||f)?.[0]||"",amount:(st.mori183?alt[p.name]:undefined)??(t?t[idx]:f?f[1]:0)};
   }
   function baseIncome(st,c){const full=Object.values(st.provinces).filter(p=>p.owner===c).reduce((n,p)=>n+specialIncome195(st,p).amount,0)+Object.values(st.provinces).filter(p=>p.owner===c).reduce((n,p)=>n+(p.commerce194||0),0)+smallClanFactor(st,c)*(Math.max(40,Math.round((armyKoku(st,c)-Object.values(st.provinces).filter(p=>p.owner===c).reduce((n,p)=>n+(p.developmentGain||0),0))/3600))+Object.values(st.provinces).filter(p=>p.owner===c).reduce((n,p)=>n+(p.developmentGain||0)/1000,0));return c===st.playerClan?full:Math.floor(full/2);}
-  function goodwillBudget(st){const net={},active=[];for(const [a,targets] of Object.entries(st.goodwillPlans||{})){if(!alive(st,a))continue;let budget=baseIncome(st,a);for(const [b,i] of Object.entries(targets)){if(!alive(st,b)||fellowVassals(st,a,b)||(st.overlords?.[a]&&st.overlords[a]!==b)||(st.overlords?.[b]&&st.overlords[b]!==a)||goodwill(st,a,b)>=100)continue;const cost=goodwillCost208(st,a,i);if(cost>budget)continue;budget-=cost;net[a]=(net[a]||0)-cost;net[b]=(net[b]||0)+cost;active.push([a,b,i]);}}return {net,active};}
+  function goodwillBudget(st){const net={},active=[];for(const [a,targets] of Object.entries(st.goodwillPlans||{})){if(!alive(st,a))continue;let budget=baseIncome(st,a)+(a===st.playerClan?Math.max(0,Number(st.gold)||0):0);for(const [b,i] of Object.entries(targets)){if(!alive(st,b)||fellowVassals(st,a,b)||(st.overlords?.[a]&&st.overlords[a]!==b)||(st.overlords?.[b]&&st.overlords[b]!==a)||goodwill(st,a,b)>=100)continue;const cost=goodwillCost208(st,a,i);if(cost>budget)continue;budget-=cost;net[a]=(net[a]||0)-cost;net[b]=(net[b]||0)+cost;active.push([a,b,i]);}}return {net,active};}
   function monthlyIncome(st,c){return baseIncome(st,c)+(goodwillBudget(st).net[c]||0);}
-  function progressGoodwill(st,logs){const {net,active}=goodwillBudget(st);for(const [a,b,i] of active){const n=Math.min(100,goodwill(st,a,b)+goodwillGain(st,a,b,i));setGoodwill(st,a,b,n);if(n>=100)delete st.goodwillPlans[a][b];if(a===st.playerClan||b===st.playerClan)logs.push(`${a}→${b} 親善値 ${n}/100`);}return net;}
+  function progressGoodwill(st,logs){const {net,active}=goodwillBudget(st);for(const [b,i] of Object.entries(st.goodwillPlans?.[st.playerClan]||{})){if(alive(st,b)&&canGoodwill204(st,st.playerClan,b)&&goodwill(st,st.playerClan,b)<100&&!active.some(([a,t])=>a===st.playerClan&&t===b))logs.push(`${b}への親善は資金不足のため今月停止しました。`);}for(const [a,b,i] of active){const n=Math.min(100,goodwill(st,a,b)+goodwillGain(st,a,b,i));setGoodwill(st,a,b,n);if(n>=100)delete st.goodwillPlans[a][b];if(a===st.playerClan||b===st.playerClan)logs.push(`${a}→${b} 親善値 ${n}/100`);}return net;}
   function canGoodwill204(st,a,b){return a!==b&&!fellowVassals(st,a,b)&&(!st.overlords?.[a]||st.overlords[a]===b)&&(!st.overlords?.[b]||st.overlords[b]===a);}
-  function openGoodwill(target){const st=gameState,a=st.playerClan;if(!canGoodwill204(st,a,target))return;const d=document.createElement("dialog");d.innerHTML=`<h2>${target}への親善</h2><p>外交態度：${attitude(st,target,a)}　親善値：${goodwill(st,a,target)}/100</p><p>現在：${st.goodwillPlans?.[a]?.[target]==null?"停止中":goodwillCost208(st,a,st.goodwillPlans[a][target])+"貫/月"}</p>`;for(const [i] of GOODWILL_COST.entries()){const cost=goodwillCost208(st,a,i);const b=document.createElement("button");b.textContent=(cost?cost+"貫/月":"無料")+`（親善値 +${goodwillGain(st,a,target,i)}/月）`;b.onclick=()=>{pushUndo();((st.goodwillPlans ||= {})[a] ||= {})[target]=i;d.close();syncAllUI();};d.append(b);}const b=document.createElement("button");b.textContent="停止";b.onclick=()=>{if(st.goodwillPlans?.[a])delete st.goodwillPlans[a][target];d.close();syncAllUI();};d.append(b);const close=document.createElement("button");close.textContent="閉じる";close.onclick=()=>d.close();d.append(close);d.addEventListener("close",()=>d.remove());document.body.append(d);d.showModal();}
+  function openGoodwill(target){const st=gameState,a=st.playerClan;if(!canGoodwill204(st,a,target))return;const d=document.createElement("dialog");d.innerHTML=`<h2>${target}への親善</h2><p>外交態度：${attitude(st,target,a)}　親善値：${goodwill(st,a,target)}/100</p><p>親善値は翌月に加算されます。月収と所持金から費用を支払います。</p><p>現在：${st.goodwillPlans?.[a]?.[target]==null?"停止中":goodwillCost208(st,a,st.goodwillPlans[a][target])+"貫/月"}</p>`;for(const [i] of GOODWILL_COST.entries()){const cost=goodwillCost208(st,a,i);const b=document.createElement("button");b.textContent=(cost?cost+"貫/月":"無料")+`（親善値 +${goodwillGain(st,a,target,i)}/月）`;b.onclick=()=>{pushUndo();((st.goodwillPlans ||= {})[a] ||= {})[target]=i;d.close();syncAllUI();};d.append(b);}const b=document.createElement("button");b.textContent="停止";b.onclick=()=>{if(st.goodwillPlans?.[a])delete st.goodwillPlans[a][target];d.close();syncAllUI();};d.append(b);const close=document.createElement("button");close.textContent="閉じる";close.onclick=()=>d.close();d.append(close);d.addEventListener("close",()=>d.remove());document.body.append(d);d.showModal();}
   function treatyKey(a,b){return [a,b].sort().join("|");}
   function monthIndex(st){return st.year*12+st.month;}
   function setRelation(st,a,b,rel){
@@ -2872,7 +2872,7 @@
     syncPanelVisibility();
   }
 
-  function remaining218(p,key){updateSmallClanBonus(gameState);if(key==="defense")return p.actions194?.[key]===monthIndex(gameState)&&p.actionOwners216?.[key]===p.owner?0:100;if(gameState.limitExempt194)return Infinity;return Math.max(0,(key==="commerce"?500:5000)-((p.actions194?.[key]===monthIndex(gameState)&&p.actionOwners216?.[key]===p.owner)?(p.actionSpend218?.[key]??5000):0));}
+  function remaining218(p,key){updateSmallClanBonus(gameState);if(key==="defense"&&gameState.defenseExempt228)return Infinity;if(key==="defense")return p.actions194?.[key]===monthIndex(gameState)&&p.actionOwners216?.[key]===p.owner?0:100;if(gameState.limitExempt194)return Infinity;return Math.max(0,(key==="commerce"?500:5000)-((p.actions194?.[key]===monthIndex(gameState)&&p.actionOwners216?.[key]===p.owner)?(p.actionSpend218?.[key]??5000):0));}
   function used194(p,key){return remaining218(p,key)<=0;}
   function mark194(p,key,cost=5000){const old=p.actions194?.[key]===monthIndex(gameState)&&p.actionOwners216?.[key]===p.owner?(p.actionSpend218?.[key]??5000):0;(p.actionSpend218 ||= {})[key]=old+cost;(p.actions194 ||= {})[key]=monthIndex(gameState);(p.actionOwners216 ||= {})[key]=p.owner;}
   function commercialBase194(p){return Math.max(1,Math.round((p.kokudaka-(p.developmentGain||0))/3600));}
@@ -2892,6 +2892,7 @@
     return Object.entries(st.relations[clan]||{}).some(([other,rel])=>alive(st,other)&&["同盟","婚姻"].includes(rel));
   }
   function generateDaimyoReply(targetClan, userMsg) {
+    if(!institution(targetClan)&&/婚姻|縁組|政略結婚|降伏|開城|軍門/.test(userMsg))return "婚姻締結・降伏要求は廃止されました。";
     if(targetClan==="足利家" && /役職|任命|副将軍|管領|探題|守護|外様衆|相伴衆|奉公衆|御供衆/.test(userMsg)){const me=gameState.playerClan;if(goodwill(gameState,me,targetClan)<100)return "親善値100が必要です。";const t=gameState.titles[me] ||= {rank:"なし",post:"なし"};const order=PROMOTION_POSTS;const next=order.find(x=>(POST_PRESTIGE[x]||0)>(POST_PRESTIGE[t.post]||0)&&(x==="守護"||!Object.entries(gameState.titles).some(([c,v])=>c!==me&&alive(gameState,c)&&v.post===x)));if(!next)return "授与できる役職がありません。";t.post=next;setGoodwill(gameState,me,targetClan,0);return `${next}に任命いたします。`;}
     if(!institution(targetClan) && (/^臣従[。！!\s]*$/.test(userMsg.trim()) || /臣従(?:したい|します|いたします|させて|を願)/.test(userMsg))){
       const st=gameState, me=st.playerClan;
@@ -2946,7 +2947,7 @@
       return `宣戦の書状、しかと受け取った。戦場にて雌雄を決せん！`;
     }
     if (/援軍|兵を出|兵の援助|加勢/.test(msg) && !canRequestAid(targetClan))return "親善値40未満、クールダウン中、敵対・停戦中、または領土が隣接していないため援軍は送れませぬ。";
-    if(/同盟|盟約|手を組/.test(msg)&&!/宣戦|開戦/.test(msg)){if(goodwill(gameState,player,targetClan)<60)return "同盟には親善値60が必要です。";timedAlliance(gameState,player,targetClan,12);setGoodwill(gameState,player,targetClan,goodwill(gameState,player,targetClan)-60);return `同盟期間を12ヶ月加算した（残り${gameState.treatyEnds[treatyKey(player,targetClan)]-monthIndex(gameState)}ヶ月）。親善値60を消費（残り${goodwill(gameState,player,targetClan)}/100）。`;}
+    if(/同盟|盟約|手を組/.test(msg)&&!/宣戦|開戦/.test(msg)){if(effectiveRelation(gameState,player,targetClan)==="婚姻")return "婚姻関係は維持されます。";if(goodwill(gameState,player,targetClan)<60)return "同盟には親善値60が必要です。";timedAlliance(gameState,player,targetClan,12);setGoodwill(gameState,player,targetClan,goodwill(gameState,player,targetClan)-60);return `同盟期間を12ヶ月加算した（残り${gameState.treatyEnds[treatyKey(player,targetClan)]-monthIndex(gameState)}ヶ月）。親善値60を消費（残り${goodwill(gameState,player,targetClan)}/100）。`;}
     if(/援軍|兵を出|兵の援助|加勢/.test(msg)){return "地図の援軍ボタンから攻撃先を指定してください。";}
     const diplomaticOffer = msg.match(/([0-9０-９,，]+)\s*貫/);
     if (/同盟|婚姻|友好|援軍|停戦/.test(msg) && !/宣戦|開戦/.test(msg)) {
@@ -2965,7 +2966,7 @@
     if (/従属|臣従|傘下|家臣/.test(msg)) {
       if (Math.random() < vassalChance(player,targetClan)) {
         setMutualRelation(player, targetClan, "従属");
-        gameState.overlords[targetClan] = player;
+        vassal(gameState,targetClan,player);
         const dates=gameState.vassalSince ||= {};if(dates[targetClan]?.lord!==player)dates[targetClan]={lord:player,since:monthIndex(gameState)};
         return `${prof.leader}にござる。${player}の威勢と情勢を見極め、${targetClan}は従属の礼をとることに決した。家名の存続、何卒お取り計らい願いたい。`;
       }
@@ -3235,6 +3236,22 @@
     }
   }
 
+  function letterChoices(target){
+    const st=gameState,me=st.playerClan,rel=effectiveRelation(st,me,target),out=[];
+    if(aiBusy||!canDiplomacy(target)||!alive(st,target))return out;
+    const add=(label,msg,action)=>out.push({label,msg,action});
+    if(canRequestAid(target)&&aidTargets(target).some(p=>aidSelectable(target,p)))add("援軍要請（親善40）",null,()=>{const p=Object.values(st.provinces).find(p=>p.owner===target);if(p){rightOpen=false;syncPanelVisibility();openAid(p.id,0,0);}});
+    if(st.overlords[target]===me){const d=st.vassalSince?.[target];if(d?.lord===me&&monthIndex(st)-d.since>=12)add("領土編入","領土編入");return out;}
+    if(st.overlords[me]||st.overlords[target])return out;
+    if(rel!=="婚姻"&&goodwill(st,me,target)>=60)add(rel==="同盟"?"同盟延長（親善60）":"同盟締結（親善60）","同盟");
+    if(!["同盟","婚姻","味方"].includes(rel)){
+      if(target!=="足利家"&&submissionEligible(me,target)&&!hasLivingVassals211(st,target)&&!submissionTreatyBlock197(st,target))add("従属要求","従属要求");
+      if(submissionEligible(target,me)&&!hasLivingVassals211(st,me)&&!submissionTreatyBlock197(st,me))add("臣従申請","臣従したい");
+    }
+    if(target==="足利家"&&goodwill(st,me,target)>=100&&PROMOTION_POSTS.some(x=>(POST_PRESTIGE[x]||0)>(POST_PRESTIGE[titles(me).post]||0)&&(x==="守護"||!Object.entries(st.titles).some(([c,v])=>c!==me&&alive(st,c)&&v.post===x))))add("幕府役職申請","役職任命");
+    return out;
+  }
+
   function renderRightPanel() {
     const headerEl = document.getElementById("right-panel-header");
     const bodyEl = document.getElementById("right-panel-body");
@@ -3294,6 +3311,15 @@
       if(target === "足利家") document.getElementById("chat-msg-input").placeholder = "外交・幕府役職の希望・献金";
       if(target === advisor) document.getElementById("chat-msg-input").placeholder = "情勢・軍略・財政・外交について相談";
       if(institution(target)) document.getElementById("chat-msg-input").placeholder = target==="朝廷"?"例：従四位下を希望、献金1500貫":"例：守護を希望、献金1500貫";
+      if(target!==advisor&&!institution(target)){
+        const inputRow=document.getElementById("chat-msg-input").parentElement;
+        inputRow.style.display="none";
+        const choices=document.createElement("div");choices.style.cssText="display:flex;flex-wrap:wrap;gap:5px;padding:6px;flex-shrink:0";
+        const opts=letterChoices(target);
+        for(const opt of opts){const b=document.createElement("button");b.className="header-btn";b.style.cssText="color:inherit;border:1px solid currentColor;white-space:normal";b.textContent=opt.label;b.onclick=()=>{const fresh=letterChoices(target).find(x=>x.label===opt.label);if(fresh){if(fresh.action)fresh.action();else sendChatMessage(target,fresh.msg);}};choices.appendChild(b);}
+        if(!opts.length)choices.textContent="現在実行可能な書簡はありません。";
+        bodyEl.appendChild(choices);
+      }
       const box = document.getElementById("chat-thread-box");
       for (const m of thread) {
         const div = document.createElement("div");
