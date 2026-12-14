@@ -2442,7 +2442,7 @@
       logs.push(`${mv.actor}が隣接する${mv.provName}へ進軍し、${prevOwner}の守りを破って${mv.provName}を掌握した。`);
     }
 
-    for(const o of orders){if(attacked||joint.has(o.id))continue;const p=gameState.provinces[o.id];if(!p||!aidOrders(p).some(x=>x.clan===o.clan))continue;const old=p.owner;attacked=true;const requester=gameState.playerClan;const surprise=!hostileOrWar(requester,old);if(surprise)applySurprisePenalty(requester,old,logs);gameState.soloAid=o;const held=defenseHolds(p,o.clan,surprise);battleLoss(p,o.clan,held,logs);delete gameState.soloAid;consumeAid206(o.clan,logs);if(!held)p.owner=o.clan;logs.push(`${o.clan}の援軍が${p.name}を攻撃：${held?"撃退":"占領"}。`);}
+    for(const o of orders){if(attacked||joint.has(o.id))continue;const p=gameState.provinces[o.id];if(!p||!aidOrders(p).some(x=>x.clan===o.clan))continue;const old=p.owner;attacked=true;const requester=gameState.playerClan;const surprise=!hostileOrWar(requester,old);if(surprise)applySurprisePenalty(requester,old,logs);gameState.soloAid=o;const held=defenseHolds(p,o.clan,surprise);battleLoss(p,o.clan,held,logs);delete gameState.soloAid;consumeAid206(o.clan,logs);if(!held)p.owner=requester;logs.push(`${o.clan}の援軍が${p.name}を攻撃：${held?"撃退":`${requester}が占領`}。`);}
     gameState.aidOrders=[];
     if (canDiplomacy("北条家") && /越相同盟|北条[^。；;\n]*(?:婚姻|縁組|政略結婚|結婚|同盟)|(?:婚姻|縁組|政略結婚|結婚)[^。；;\n]*北条/.test(combinedText)) {
       if (gameState.playerClan !== "北条家") {
