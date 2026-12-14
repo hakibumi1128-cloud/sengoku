@@ -2105,9 +2105,7 @@
     function draw(){
       const p=gameState.provinces[id];
       d.innerHTML=`<h2>${p.name}の防御強化</h2><p>軍資金：${gameState.gold.toLocaleString()}貫</p><p>防御力：${p.castle} / 100</p>`;
-      const f=smallClanFactor(gameState,gameState.playerClan), budget=Math.min(5000,gameState.gold,remaining218(p,"defense")), room=100-p.castle;
-      const batches=Math.min(Math.floor(budget*f/500),Math.floor(room/8));const singles=Math.min(Math.floor((budget*f-batches*500)/100),Math.ceil((room-batches*8)/3));
-      for(const [baseCost,points] of [[100,3],[500,8],[1000,16],[3000,48],[5000,80],[batches*500+singles*100,batches*8+singles*3]].filter(([c,n],i,a)=>c>0&&n>0&&a.findIndex(x=>x[0]===c&&x[1]===n)===i)){
+      for(const [baseCost,points] of [[100,3]]){
         const cost=baseCost/smallClanFactor(gameState,gameState.playerClan);
         const b=document.createElement("button"),gain=Math.min(points,100-p.castle);
         b.textContent=`${cost}貫 ／ 防御力＋${gain}`;b.style.cssText="display:block;width:100%;margin:8px 0;padding:8px";
@@ -2290,9 +2288,7 @@
     function draw(){
       const p=gameState.provinces[id];
       d.innerHTML=`<h2>${p.name}の防御強化</h2><p>軍資金：${gameState.gold.toLocaleString()}貫</p><p>防御力：${p.castle} / 100</p>`;
-      const f=smallClanFactor(gameState,gameState.playerClan), budget=Math.min(5000,gameState.gold,remaining218(p,"defense")), room=100-p.castle;
-      const batches=Math.min(Math.floor(budget*f/500),Math.floor(room/8));const singles=Math.min(Math.floor((budget*f-batches*500)/100),Math.ceil((room-batches*8)/3));
-      for(const [baseCost,points] of [[100,3],[500,8],[1000,16],[3000,48],[5000,80],[batches*500+singles*100,batches*8+singles*3]].filter(([c,n],i,a)=>c>0&&n>0&&a.findIndex(x=>x[0]===c&&x[1]===n)===i)){
+      for(const [baseCost,points] of [[100,3]]){
         const cost=baseCost/smallClanFactor(gameState,gameState.playerClan);
         const b=document.createElement("button"),gain=Math.min(points,100-p.castle);
         b.textContent=`${cost}貫 ／ 防御力＋${gain}`;b.style.cssText="display:block;width:100%;margin:8px 0;padding:8px";
@@ -2575,7 +2571,7 @@
         let options=[];
         if(key==="defense"){const room=100-p.castle,b=Math.min(10,Math.floor(budget/500),Math.floor(room/8)),a=Math.min(Math.floor((Math.min(5000,budget)-b*500)/100),Math.ceil((room-b*8)/3));options=[[100,3],[500,8],[b*500+a*100,b*8+a*3]].filter(([cost,n])=>cost>0&&n>0&&room>0);}
         if(key==="development")options=[100,500,1000,3000,5000,Math.min(5000,Math.floor(budget),Math.floor((developmentCap(p)-p.kokudaka)/10))].filter(n=>n>0&&p.kokudaka+n*10<=developmentCap(p)).map(n=>[n,n*10]);
-        if(key==="commerce"){const room=commercialCap194(p)-(p.commerce194||0);options=[1,10,50,100,300,500,Math.min(room,500,Math.floor(budget/10))].filter(n=>n>0&&n<=room).map(n=>[n*10,n]);}
+        if(key==="commerce"){const room=commercialCap194(p)-(p.commerce194||0);options=[1,10,50,Math.min(room,50,Math.floor(budget/10))].filter(n=>n>0&&n<=room).map(n=>[n*10,n]);}
         let gs,g;
         if(key==="recruit"){gs=armyRegions(st,c);g=gs.find(x=>x.provs.some(q=>q.id===p.id));if(g)options=[100,500,1000,3000,5000,Math.min(5000,Math.floor(budget),regionalCap(st,c,g.koku)-g.n)].filter(n=>n>0&&g.n+n<=regionalCap(st,c,g.koku)).map(n=>[n,n]);}
         const pick=options.filter(([cost])=>cost<=budget&&cost<=5000).sort((a,b)=>b[0]-a[0])[0];
@@ -2859,12 +2855,12 @@
     syncPanelVisibility();
   }
 
-  function remaining218(p,key){updateSmallClanBonus(gameState);if(gameState.limitExempt194)return Infinity;return Math.max(0,5000-((p.actions194?.[key]===monthIndex(gameState)&&p.actionOwners216?.[key]===p.owner)?(p.actionSpend218?.[key]??5000):0));}
+  function remaining218(p,key){updateSmallClanBonus(gameState);if(gameState.limitExempt194)return Infinity;return Math.max(0,(key==="commerce"?500:5000)-((p.actions194?.[key]===monthIndex(gameState)&&p.actionOwners216?.[key]===p.owner)?(p.actionSpend218?.[key]??5000):0));}
   function used194(p,key){return remaining218(p,key)<=0;}
   function mark194(p,key,cost=5000){const old=p.actions194?.[key]===monthIndex(gameState)&&p.actionOwners216?.[key]===p.owner?(p.actionSpend218?.[key]??5000):0;(p.actionSpend218 ||= {})[key]=old+cost;(p.actions194 ||= {})[key]=monthIndex(gameState);(p.actionOwners216 ||= {})[key]=p.owner;}
   function commercialBase194(p){return Math.max(1,Math.round((p.kokudaka-(p.developmentGain||0))/3600));}
   function commercialCap194(p){return 2*commercialBase194(p);}
-  function openCommerce194(id){const d=document.createElement("dialog");function draw(){const p=gameState.provinces[id],rate=10/smallClanFactor(gameState,gameState.playerClan),gain=p.commerce194||0;d.innerHTML=`<h2>${p.name}の商業</h2><p>軍資金：${gameState.gold}貫</p><p>月収：${commercialBase194(p)+gain} / ${commercialBase194(p)*3}貫</p>`;for(const n of [...new Set([1,10,50,100,300,500,Math.min(commercialCap194(p)-gain,Math.floor(Math.min(5000,gameState.gold,remaining218(p,"commerce"))/rate))])].filter(n=>n>0)){const b=document.createElement("button");b.style.cssText="display:block;width:100%;margin:8px 0;padding:8px";b.textContent=`${n*rate}貫 ／ 月収＋${n}貫`;b.disabled=n*rate>remaining218(p,"commerce")||gain+n>commercialCap194(p)||n*rate>5000||gameState.gold<n*rate||p.owner!==gameState.playerClan;b.onclick=()=>{if(b.disabled)return;pushUndo();gameState.gold-=n*rate;p.commerce194=gain+n;mark194(p,"commerce",n*rate);syncAllUI();draw();};d.append(b);}const b=document.createElement("button");b.textContent="閉じる";b.onclick=()=>d.close();d.append(b);}d.addEventListener("close",()=>d.remove());document.body.append(d);draw();d.showModal();}
+  function openCommerce194(id){const d=document.createElement("dialog");function draw(){const p=gameState.provinces[id],rate=10/smallClanFactor(gameState,gameState.playerClan),gain=p.commerce194||0;d.innerHTML=`<h2>${p.name}の商業</h2><p>軍資金：${gameState.gold}貫</p><p>月収：${commercialBase194(p)+gain} / ${commercialBase194(p)*3}貫</p>`;for(const n of [...new Set([1,10,50,100,300,500,Math.min(commercialCap194(p)-gain,Math.floor(Math.min(500,gameState.gold,remaining218(p,"commerce"))/rate))])].filter(n=>n>0)){const b=document.createElement("button");b.style.cssText="display:block;width:100%;margin:8px 0;padding:8px";b.textContent=`${n*rate}貫 ／ 月収＋${n}貫`;b.disabled=n*rate>remaining218(p,"commerce")||gain+n>commercialCap194(p)||n*rate>500||gameState.gold<n*rate||p.owner!==gameState.playerClan;b.onclick=()=>{if(b.disabled)return;pushUndo();gameState.gold-=n*rate;p.commerce194=gain+n;mark194(p,"commerce",n*rate);syncAllUI();draw();};d.append(b);}const b=document.createElement("button");b.textContent="閉じる";b.onclick=()=>d.close();d.append(b);}d.addEventListener("close",()=>d.remove());document.body.append(d);draw();d.showModal();}
   function developmentCap(p){return 2*(p.baseKoku184??(p.id==="p07_南信濃"&&gameState.provinces["p89_松本"]?180000:PROVINCE_DEFS.find(d=>d.id===p.id).kokudaka));}
   function openDevelopment(id){
     const d=document.createElement("dialog");d.style.cssText="padding:24px;border:1px solid #777;border-radius:8px;max-width:90vw;background:#fff;color:#222";
