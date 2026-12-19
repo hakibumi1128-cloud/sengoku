@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>日本戦国シミュレーター 1560 (World OS)</title>
+<title>日本戦国シミュレーター 1560 v248</title>
 <style>
   :root {
     --bg-canvas: #e9e0cc;
@@ -217,7 +217,7 @@
     color: var(--ink-primary);
   }
 
-  #advance-turn-top-btn {
+  #advance-turn-top-btn, #cause245-btn {
     background: var(--accent-brown);
     color: #fffaf0;
     border: none;
@@ -229,7 +229,7 @@
     cursor: pointer;
   }
 
-  #advance-turn-top-btn:hover {
+  #advance-turn-top-btn:hover, #cause245-btn:hover {
     background: var(--accent-brown-hover);
   }
 
@@ -784,7 +784,7 @@
     #map-stage {top:calc(84px + var(--mt));bottom:calc(48px + var(--mb));}
     #date-pill {top:calc(88px + var(--mt));left:50%;right:auto;transform:translateX(-50%);max-width:calc(100vw - var(--ml) - var(--mr) - 8px);gap:4px;padding:3px;white-space:nowrap;font-size:11px;}
     #current-date-label {font-size:11px;white-space:normal;}
-    #advance-turn-top-btn {font-size:11px;padding:6px;white-space:nowrap;}
+    #advance-turn-top-btn, #cause245-btn {font-size:11px;padding:6px;white-space:nowrap;}
     #bottom-dock {left:calc(4px + var(--ml));right:calc(4px + var(--mr));bottom:calc(3px + var(--mb));padding:3px;justify-content:space-around;gap:2px;}
     .dock-tab-btn {flex:1;min-height:36px;padding:4px;font-size:12px;}
     #arrow-key-hint {display:none;}
@@ -834,6 +834,12 @@
   #history-panel .panel-body *,#right-panel .panel-body * {max-width:100%;min-width:0;overflow-wrap:anywhere;}
   #history-panel .panel-body h2,#history-panel .panel-body h3,#right-panel .panel-body h2,#right-panel .panel-body h3 {font-size:12px;}
 }
+  @media (max-width: 900px) and (pointer: coarse) {
+    #date-pill {box-sizing:border-box;width:max-content;max-width:calc(100vw - var(--ml) - var(--mr) - 8px);gap:3px;}
+    #date-pill button {flex-shrink:0;}
+    #current-date-label {min-width:0;overflow-wrap:anywhere;}
+    #cause245-btn {font-size:10px;padding:6px 7px;}
+  }
   .attack-failure224 {position:absolute;transform:translate(-50%,-50%);z-index:5;pointer-events:none;white-space:nowrap;color:#c71920;background:none;border:none;padding:0;font-family:var(--font-sans);font-weight:900;font-size:20px;letter-spacing:0.08em;}
 </style>
 </head>
@@ -842,7 +848,7 @@
   <!-- トップヘッダー -->
   <header id="top-header">
     <div class="header-left">
-      <span class="header-title">日本戦国シミュレーター 1560</span>
+      <span class="header-title">日本戦国シミュレーター 1560 v248</span>
       <span class="header-sub" id="player-clan-badge">永禄三年・上杉家</span>
     </div>
     <div class="header-right">
@@ -856,7 +862,7 @@
     <button class="date-arrow-btn" id="prev-log-btn" title="前の記述">◀</button>
     <span id="current-date-label">1560年4月末 桶狭間前夜</span>
     <button class="date-arrow-btn" id="next-log-btn" title="次の記述">▶</button>
-    <button id="advance-turn-top-btn">次月へ進行</button>
+    <button id="advance-turn-top-btn">次月へ進行</button><button id="cause245-btn" type="button">大義名分</button>
   </div>
 
   <!-- 地図ステージ -->
@@ -903,7 +909,7 @@
   <aside id="right-panel">
     <div class="panel-header" id="right-panel-header">
       <div class="panel-header-title">✉️ 書簡</div>
-      <span style="font-size:11px; color:var(--ink-secondary); font-family:var(--font-sans);">相談役・隣接勢力・朝廷・幕府・追加先</span>
+      <span style="font-size:11px; color:var(--ink-secondary); font-family:var(--font-sans);">相談役・隣接勢力・幕府・追加先</span>
     </div>
     <div class="panel-body" id="right-panel-body"></div>
   </aside>
@@ -1278,7 +1284,7 @@
   const alive=(st,c)=>Object.values(st.provinces).some(p=>p.owner===c);
   function give(st,c,...names){for(const n of names){const p=findProvByName(st,n);if(p)p.owner=c;}}
   function absorb(st,from,to){for(const p of Object.values(st.provinces))if(p.owner===from)p.owner=to;delete st.overlords[from];}
-  function clearVassalDiplomacy199(st,c,initial=false){const lord=st.overlords?.[c];if(!lord)return;for(const b of Object.keys(st.relations||{})){if(b===c||b===lord||st.overlords?.[b]===c)continue;const war=st.relations[c]?.[b]==="敵対"||st.relations[b]?.[c]==="敵対"||st.declaredWar?.[`${c}->${b}`]||st.declaredWar?.[`${b}->${c}`];if(initial||!war){if(st.relations[c]?.[b]!=="中立"||st.relations[b]?.[c]!=="中立")setRelation(st,c,b,"中立");delete st.declaredWar?.[`${c}->${b}`];delete st.declaredWar?.[`${b}->${c}`];}delete st.treatyEnds?.[treatyKey(c,b)];if(st.goodwillPlans?.[b])delete st.goodwillPlans[b][c];}if(st.goodwillPlans?.[c]){for(const b of Object.keys(st.goodwillPlans[c]))if(b!==lord)delete st.goodwillPlans[c][b];}}
+  function clearVassalDiplomacy199(st,c,initial=false){const lord=st.overlords?.[c];if(!lord)return;for(const b of Object.keys(st.relations||{})){if(b===c||b===lord||st.overlords?.[b]===c)continue;const war=st.relations[c]?.[b]==="敵対"||st.relations[b]?.[c]==="敵対"||st.declaredWar?.[`${c}->${b}`]||st.declaredWar?.[`${b}->${c}`];if(initial||!war){if(st.relations[c]?.[b]!=="中立"||st.relations[b]?.[c]!=="中立")setRelation(st,c,b,"中立");delete st.declaredWar?.[`${c}->${b}`];delete st.declaredWar?.[`${b}->${c}`];}delete st.treatyEnds?.[treatyKey(c,b)];if(st.goodwillPlans?.[b]&&!(c==="足利家"&&b===st.playerClan))delete st.goodwillPlans[b][c];}if(st.goodwillPlans?.[c]){for(const b of Object.keys(st.goodwillPlans[c]))if(b!==lord&&!(c===st.playerClan&&b==="足利家"))delete st.goodwillPlans[c][b];}}
   function vassal(st,c,l){if(alive(st,c)){st.overlords[c]=l;setRelation(st,c,l,"従属");clearVassalDiplomacy199(st,c,true);}}
   function coalition(st,cs){for(let i=0;i<cs.length;i++)for(let j=i+1;j<cs.length;j++)if(alive(st,cs[i])&&alive(st,cs[j]))setRelation(st,cs[i],cs[j],"同盟");}
   const eventBy=id=>HISTORICAL_EVENTS.find(e=>e.id===id);
@@ -1341,7 +1347,7 @@
   addEvent("ev_araki",1578,10,"荒木村重謀反","荒木村重が北摂津で独立した。",st=>{give(st,"荒木家","北摂津");setRelation(st,"荒木家","織田家","敵対");},st=>findProvByName(st,"北摂津")?.owner==="織田家");
   function renameClanState(st,from,to){
     function walk(v){if(typeof v==="string")return v.split(from).join(to);if(Array.isArray(v))return v.map(walk);if(v&&typeof v==="object")return Object.fromEntries(Object.entries(v).map(([k,x])=>[k.split(from).join(to),walk(x)]));return v;}
-    function mergeRename(v){if(Array.isArray(v))return v.map(mergeRename);if(v&&typeof v==="object"){const out={};for(const [k,x] of Object.entries(v).sort(([a],[b])=>Number(a.includes(from))-Number(b.includes(from))))out[k.split(from).join(to)]=mergeRename(x);return out;}return typeof v==="string"?v.split(from).join(to):v;} Object.assign(st,mergeRename(st)); if(st.treatyEnds)st.treatyEnds=Object.fromEntries(Object.entries(st.treatyEnds).map(([k,v])=>[k.split("|").sort().join("|"),v]));
+    function mergeRename(v){if(Array.isArray(v))return v.map(mergeRename);if(v&&typeof v==="object"){const out={};for(const [k,x] of Object.entries(v).sort(([a],[b])=>Number(a.includes(from))-Number(b.includes(from))))out[k.split(from).join(to)]=mergeRename(x);return out;}return typeof v==="string"?v.split(from).join(to):v;} Object.assign(st,mergeRename(st)); if(st.treatyEnds)st.treatyEnds=Object.fromEntries(Object.entries(st.treatyEnds).map(([k,v])=>[k.split("|").sort().join("|"),v]));if(st.marriedSince245)st.marriedSince245=Object.fromEntries(Object.entries(st.marriedSince245).map(([k,v])=>[k.split("|").sort().join("|"),v]));
   }
   CLAN_COLORS["長尾家"]=CLAN_COLORS["上杉家"];
   DAIMYO_INFO["長尾家"]={...DAIMYO_INFO["上杉家"],leader:"長尾景虎"};
@@ -1370,7 +1376,7 @@
   addEvent("ev_yamana_fall",1581,10,"山名家の滅亡","山名家が滅亡し、但馬・因幡を織田家が占領した。",st=>{absorb(st,"山名家","織田家");give(st,"織田家","但馬","因幡");},st=>alive(st,"織田家"));
   addEvent("ev_iga",1581,9,"伊賀平定","織田家が伊賀を占領した。",st=>give(st,"織田家","伊賀"),st=>alive(st,"織田家"));
   addEvent("ev_uesugi_hokuriku_loss",1581,3,"上杉の能登・西越中失陥","御館の乱後、織田家が加賀・能登・西越中を獲得した。",st=>give(st,"織田家","加賀","能登","西越中"),st=>alive(st,"織田家")&&st.triggeredEvents.includes("ev_otate_1578"));
-  addEvent("ev_takeda_fall",1582,3,"武田滅亡","武田家が滅亡し、駿河は徳川家、その他の武田領は織田家に編入された。徳川家は織田家に臣従し、北条家は織田家と24ヶ月の同盟を結んだ。",st=>{for(const p of Object.values(st.provinces))if(p.owner==="武田家")p.owner="織田家";give(st,"徳川家","駿河");delete st.overlords["武田家"];vassal(st,"徳川家","織田家");if(alive(st,"北条家"))timedAlliance(st,"北条家","織田家",24);},st=>alive(st,"織田家")&&alive(st,"武田家"));
+  addEvent("ev_takeda_fall",1582,3,"武田滅亡","武田家が滅亡し、駿河は徳川家、その他の武田領と松代は織田家に編入された。徳川家は織田家に臣従し、北条家は織田家と24ヶ月の同盟を結んだ。",st=>{for(const p of Object.values(st.provinces))if(p.owner==="武田家")p.owner="織田家";give(st,"徳川家","駿河");give(st,"織田家","松代");delete st.overlords["武田家"];vassal(st,"徳川家","織田家");if(alive(st,"北条家"))timedAlliance(st,"北条家","織田家",24);},st=>alive(st,"織田家")&&alive(st,"武田家"));
   addEvent("ev_uozu",1582,6,"魚津城陥落","織田家が東越中を占領した。",st=>give(st,"織田家","東越中"),st=>alive(st,"織田家"));
   addEvent("ev_honganji_fall",1580,8,"本願寺滅亡","本願寺家が滅亡し、全支配領土を織田家が獲得した。",st=>{absorb(st,"本願寺家","織田家");for(const c of Object.keys(st.relations["本願寺家"]||{}))setRelation(st,"本願寺家",c,"中立");for(const [c,l] of Object.entries(st.overlords))if(l==="本願寺家"){delete st.overlords[c];setRelation(st,c,l,"中立");}},st=>alive(st,"織田家")&&alive(st,"本願寺家"));
   addEvent("ev_asakura_wakasa",1568,9,"朝倉家の若狭侵攻","朝倉家が若狭に侵攻し、若狭を占領した。",st=>give(st,"朝倉家","若狭"),st=>alive(st,"朝倉家"));
@@ -1440,13 +1446,25 @@
   CLAN_COLORS["相良家"]="#a98755"; DAIMYO_INFO["相良家"]={leader:"相良義陽",advisor:"筆頭家老",style:"領国の維持を図る。"};
   const PRE_ADJ={"p01_陸奥": ["p69_陸中", "p73_羽後"], "p02_越後": ["p03_佐渡", "p05_東上野", "p06_越中", "p61_北信濃", "p74_北羽前", "p75_南羽前", "p76_西上野", "p78_庄内"], "p03_佐渡": ["p02_越後"], "p04_能登": ["p09_加賀", "p79_西越中"], "p05_東上野": ["p02_越後", "p08_下野", "p13_武蔵", "p76_西上野"], "p06_越中": ["p02_越後", "p11_飛騨", "p61_北信濃", "p79_西越中"], "p07_南信濃": ["p11_飛騨", "p13_武蔵", "p14_美濃", "p19_甲斐", "p28_駿河", "p35_遠江", "p36_三河", "p61_北信濃", "p76_西上野"], "p08_下野": ["p05_東上野", "p10_常陸", "p13_武蔵", "p67_北下総", "p72_岩代", "p77_南陸前", "p80_南常陸"], "p09_加賀": ["p04_能登", "p11_飛騨", "p12_越前", "p79_西越中"], "p10_常陸": ["p08_下野", "p68_南下総", "p71_磐城", "p72_岩代", "p80_南常陸"], "p11_飛騨": ["p06_越中", "p07_南信濃", "p09_加賀", "p12_越前", "p14_美濃", "p61_北信濃", "p79_西越中"], "p12_越前": ["p09_加賀", "p11_飛騨", "p14_美濃", "p21_若狭", "p64_北近江"], "p13_武蔵": ["p05_東上野", "p07_南信濃", "p08_下野", "p19_甲斐", "p29_相模", "p67_北下総", "p68_南下総", "p76_西上野"], "p14_美濃": ["p07_南信濃", "p11_飛騨", "p12_越前", "p32_尾張", "p36_三河", "p62_北伊勢", "p64_北近江", "p65_南近江"], "p15_出雲": ["p16_伯耆", "p22_石見", "p30_備後"], "p16_伯耆": ["p15_出雲", "p20_因幡", "p23_美作", "p26_備中", "p30_備後"], "p17_丹後": ["p18_但馬", "p21_若狭", "p24_丹波"], "p18_但馬": ["p17_丹後", "p20_因幡", "p24_丹波", "p27_播磨", "p84_東播磨"], "p19_甲斐": ["p07_南信濃", "p13_武蔵", "p28_駿河", "p29_相模"], "p20_因幡": ["p16_伯耆", "p18_但馬", "p23_美作", "p27_播磨"], "p21_若狭": ["p12_越前", "p17_丹後", "p24_丹波", "p64_北近江"], "p22_石見": ["p15_出雲", "p30_備後", "p33_安芸", "p37_長門", "p41_周防"], "p23_美作": ["p16_伯耆", "p20_因幡", "p26_備中", "p27_播磨", "p34_備前"], "p24_丹波": ["p17_丹後", "p18_但馬", "p21_若狭", "p31_山城", "p38_摂津", "p64_北近江", "p84_東播磨"], "p25_上総": ["p40_安房", "p68_南下総"], "p26_備中": ["p16_伯耆", "p23_美作", "p30_備後", "p34_備前", "p46_讃岐", "p85_東備後"], "p27_播磨": ["p18_但馬", "p20_因幡", "p23_美作", "p34_備前", "p45_淡路", "p84_東播磨"], "p28_駿河": ["p07_南信濃", "p19_甲斐", "p29_相模", "p35_遠江", "p39_伊豆"], "p29_相模": ["p13_武蔵", "p19_甲斐", "p28_駿河", "p39_伊豆"], "p30_備後": ["p15_出雲", "p16_伯耆", "p22_石見", "p26_備中", "p33_安芸", "p50_伊予", "p85_東備後"], "p31_山城": ["p24_丹波", "p38_摂津", "p42_河内", "p43_伊賀", "p44_大和", "p64_北近江", "p65_南近江", "p81_北大和"], "p32_尾張": ["p14_美濃", "p36_三河", "p62_北伊勢"], "p33_安芸": ["p22_石見", "p30_備後", "p41_周防", "p50_伊予"], "p34_備前": ["p23_美作", "p26_備中", "p27_播磨", "p46_讃岐"], "p35_遠江": ["p07_南信濃", "p28_駿河", "p36_三河"], "p36_三河": ["p07_南信濃", "p14_美濃", "p32_尾張", "p35_遠江"], "p37_長門": ["p22_石見", "p41_周防", "p47_豊前", "p48_筑前"], "p38_摂津": ["p24_丹波", "p31_山城", "p42_河内", "p45_淡路", "p82_南摂津", "p84_東播磨"], "p39_伊豆": ["p28_駿河", "p29_相模"], "p40_安房": ["p25_上総"], "p41_周防": ["p22_石見", "p33_安芸", "p37_長門", "p50_伊予", "p53_豊後"], "p42_河内": ["p31_山城", "p38_摂津", "p44_大和", "p49_紀伊", "p66_和泉", "p81_北大和", "p82_南摂津"], "p43_伊賀": ["p31_山城", "p44_大和", "p63_南伊勢", "p65_南近江"], "p44_大和": ["p31_山城", "p42_河内", "p43_伊賀", "p49_紀伊", "p63_南伊勢", "p65_南近江", "p81_北大和", "p83_南紀伊"], "p45_淡路": ["p27_播磨", "p38_摂津", "p51_阿波", "p66_和泉", "p82_南摂津", "p84_東播磨"], "p46_讃岐": ["p26_備中", "p34_備前", "p50_伊予", "p51_阿波"], "p47_豊前": ["p37_長門", "p48_筑前", "p53_豊後"], "p48_筑前": ["p47_豊前", "p52_肥前", "p53_豊後", "p55_筑後", "p37_長門"], "p49_紀伊": ["p42_河内", "p44_大和", "p51_阿波", "p66_和泉", "p81_北大和", "p83_南紀伊"], "p50_伊予": ["p30_備後", "p33_安芸", "p41_周防", "p46_讃岐", "p51_阿波", "p53_豊後", "p54_土佐", "p85_東備後", "p86_西土佐"], "p51_阿波": ["p45_淡路", "p46_讃岐", "p49_紀伊", "p50_伊予", "p54_土佐", "p83_南紀伊"], "p52_肥前": ["p48_筑前", "p55_筑後", "p58_薩摩", "p56_肥後", "p88_南肥後"], "p53_豊後": ["p47_豊前", "p48_筑前", "p50_伊予", "p55_筑後", "p56_肥後", "p57_日向", "p41_周防"], "p54_土佐": ["p50_伊予", "p51_阿波", "p86_西土佐"], "p55_筑後": ["p48_筑前", "p52_肥前", "p53_豊後", "p56_肥後"], "p56_肥後": ["p53_豊後", "p55_筑後", "p57_日向", "p88_南肥後", "p58_薩摩", "p52_肥前"], "p57_日向": ["p53_豊後", "p56_肥後", "p87_南日向", "p88_南肥後"], "p58_薩摩": ["p59_大隅", "p60_種子島", "p87_南日向", "p88_南肥後", "p56_肥後", "p52_肥前"], "p59_大隅": ["p58_薩摩", "p60_種子島", "p87_南日向"], "p60_種子島": ["p58_薩摩", "p59_大隅"], "p61_北信濃": ["p02_越後", "p06_越中", "p07_南信濃", "p11_飛騨", "p76_西上野"], "p62_北伊勢": ["p14_美濃", "p32_尾張", "p63_南伊勢", "p65_南近江"], "p63_南伊勢": ["p43_伊賀", "p44_大和", "p62_北伊勢", "p83_南紀伊"], "p64_北近江": ["p12_越前", "p14_美濃", "p21_若狭", "p24_丹波", "p31_山城", "p65_南近江"], "p65_南近江": ["p14_美濃", "p31_山城", "p43_伊賀", "p44_大和", "p62_北伊勢", "p64_北近江"], "p66_和泉": ["p42_河内", "p45_淡路", "p49_紀伊", "p82_南摂津"], "p67_北下総": ["p08_下野", "p13_武蔵", "p68_南下総", "p80_南常陸"], "p68_南下総": ["p10_常陸", "p13_武蔵", "p25_上総", "p67_北下総", "p80_南常陸"], "p69_陸中": ["p01_陸奥", "p70_陸前", "p73_羽後"], "p70_陸前": ["p69_陸中", "p73_羽後", "p74_北羽前", "p77_南陸前"], "p71_磐城": ["p10_常陸", "p72_岩代", "p77_南陸前"], "p72_岩代": ["p08_下野", "p10_常陸", "p71_磐城", "p75_南羽前", "p77_南陸前"], "p73_羽後": ["p01_陸奥", "p69_陸中", "p70_陸前", "p74_北羽前", "p78_庄内"], "p74_北羽前": ["p02_越後", "p70_陸前", "p73_羽後", "p75_南羽前", "p77_南陸前", "p78_庄内"], "p75_南羽前": ["p02_越後", "p72_岩代", "p74_北羽前", "p77_南陸前"], "p76_西上野": ["p02_越後", "p05_東上野", "p07_南信濃", "p13_武蔵", "p61_北信濃"], "p77_南陸前": ["p08_下野", "p70_陸前", "p71_磐城", "p72_岩代", "p74_北羽前", "p75_南羽前"], "p78_庄内": ["p02_越後", "p73_羽後", "p74_北羽前"], "p79_西越中": ["p04_能登", "p06_越中", "p09_加賀", "p11_飛騨"], "p80_南常陸": ["p08_下野", "p10_常陸", "p67_北下総", "p68_南下総"], "p81_北大和": ["p31_山城", "p42_河内", "p44_大和", "p49_紀伊"], "p82_南摂津": ["p38_摂津", "p42_河内", "p45_淡路", "p66_和泉"], "p83_南紀伊": ["p44_大和", "p49_紀伊", "p51_阿波", "p63_南伊勢"], "p84_東播磨": ["p18_但馬", "p24_丹波", "p27_播磨", "p38_摂津", "p45_淡路"], "p85_東備後": ["p26_備中", "p30_備後", "p50_伊予"], "p86_西土佐": ["p50_伊予", "p54_土佐"], "p87_南日向": ["p57_日向", "p58_薩摩", "p59_大隅", "p88_南肥後"], "p88_南肥後": ["p57_日向", "p58_薩摩", "p87_南日向", "p56_肥後", "p52_肥前"], "p89_松本": [], "p90_松代": [], "p91_上田": [], "p92_北上野": [], "p93_南上野": []}, POST_ADJ={"p01_陸奥": ["p69_陸中", "p73_羽後"], "p02_越後": ["p03_佐渡", "p06_越中", "p74_北羽前", "p75_南羽前", "p78_庄内", "p89_松本", "p90_松代", "p92_北上野"], "p03_佐渡": ["p02_越後"], "p04_能登": ["p09_加賀", "p79_西越中"], "p06_越中": ["p02_越後", "p11_飛騨", "p79_西越中", "p89_松本"], "p07_南信濃": ["p11_飛騨", "p14_美濃", "p19_甲斐", "p28_駿河", "p35_遠江", "p36_三河", "p89_松本", "p91_上田", "p92_北上野", "p93_南上野"], "p08_下野": ["p10_常陸", "p13_武蔵", "p67_北下総", "p72_岩代", "p77_南陸前", "p80_南常陸", "p92_北上野", "p93_南上野"], "p09_加賀": ["p04_能登", "p11_飛騨", "p12_越前", "p79_西越中"], "p10_常陸": ["p08_下野", "p68_南下総", "p71_磐城", "p72_岩代", "p80_南常陸"], "p11_飛騨": ["p06_越中", "p07_南信濃", "p09_加賀", "p12_越前", "p14_美濃", "p79_西越中", "p89_松本"], "p12_越前": ["p09_加賀", "p11_飛騨", "p14_美濃", "p21_若狭", "p64_北近江"], "p13_武蔵": ["p08_下野", "p19_甲斐", "p29_相模", "p67_北下総", "p68_南下総", "p91_上田", "p93_南上野"], "p14_美濃": ["p07_南信濃", "p11_飛騨", "p12_越前", "p32_尾張", "p36_三河", "p62_北伊勢", "p64_北近江", "p65_南近江"], "p15_出雲": ["p16_伯耆", "p22_石見", "p30_備後"], "p16_伯耆": ["p15_出雲", "p20_因幡", "p23_美作", "p26_備中", "p30_備後"], "p17_丹後": ["p18_但馬", "p21_若狭", "p24_丹波"], "p18_但馬": ["p17_丹後", "p20_因幡", "p24_丹波", "p27_播磨", "p84_東播磨"], "p19_甲斐": ["p07_南信濃", "p13_武蔵", "p28_駿河", "p29_相模", "p91_上田"], "p20_因幡": ["p16_伯耆", "p18_但馬", "p23_美作", "p27_播磨"], "p21_若狭": ["p12_越前", "p17_丹後", "p24_丹波", "p64_北近江"], "p22_石見": ["p15_出雲", "p30_備後", "p33_安芸", "p37_長門", "p41_周防"], "p23_美作": ["p16_伯耆", "p20_因幡", "p26_備中", "p27_播磨", "p34_備前"], "p24_丹波": ["p17_丹後", "p18_但馬", "p21_若狭", "p31_山城", "p38_摂津", "p64_北近江", "p84_東播磨"], "p25_上総": ["p40_安房", "p68_南下総"], "p26_備中": ["p16_伯耆", "p23_美作", "p30_備後", "p34_備前", "p46_讃岐", "p85_東備後"], "p27_播磨": ["p18_但馬", "p20_因幡", "p23_美作", "p34_備前", "p45_淡路", "p84_東播磨"], "p28_駿河": ["p07_南信濃", "p19_甲斐", "p29_相模", "p35_遠江", "p39_伊豆"], "p29_相模": ["p13_武蔵", "p19_甲斐", "p28_駿河", "p39_伊豆"], "p30_備後": ["p15_出雲", "p16_伯耆", "p22_石見", "p26_備中", "p33_安芸", "p50_伊予", "p85_東備後"], "p31_山城": ["p24_丹波", "p38_摂津", "p42_河内", "p43_伊賀", "p44_大和", "p64_北近江", "p65_南近江", "p81_北大和"], "p32_尾張": ["p14_美濃", "p36_三河", "p62_北伊勢"], "p33_安芸": ["p22_石見", "p30_備後", "p41_周防", "p50_伊予"], "p34_備前": ["p23_美作", "p26_備中", "p27_播磨", "p46_讃岐"], "p35_遠江": ["p07_南信濃", "p28_駿河", "p36_三河"], "p36_三河": ["p07_南信濃", "p14_美濃", "p32_尾張", "p35_遠江"], "p37_長門": ["p22_石見", "p41_周防", "p47_豊前", "p48_筑前"], "p38_摂津": ["p24_丹波", "p31_山城", "p42_河内", "p45_淡路", "p82_南摂津", "p84_東播磨"], "p39_伊豆": ["p28_駿河", "p29_相模"], "p40_安房": ["p25_上総"], "p41_周防": ["p22_石見", "p33_安芸", "p37_長門", "p50_伊予", "p53_豊後"], "p42_河内": ["p31_山城", "p38_摂津", "p44_大和", "p49_紀伊", "p66_和泉", "p81_北大和", "p82_南摂津"], "p43_伊賀": ["p31_山城", "p44_大和", "p63_南伊勢", "p65_南近江"], "p44_大和": ["p31_山城", "p42_河内", "p43_伊賀", "p49_紀伊", "p63_南伊勢", "p65_南近江", "p81_北大和", "p83_南紀伊"], "p45_淡路": ["p27_播磨", "p38_摂津", "p51_阿波", "p66_和泉", "p82_南摂津", "p84_東播磨"], "p46_讃岐": ["p26_備中", "p34_備前", "p50_伊予", "p51_阿波"], "p47_豊前": ["p37_長門", "p48_筑前", "p53_豊後"], "p48_筑前": ["p47_豊前", "p52_肥前", "p53_豊後", "p55_筑後", "p37_長門"], "p49_紀伊": ["p42_河内", "p44_大和", "p51_阿波", "p63_南伊勢", "p66_和泉", "p81_北大和", "p83_南紀伊"], "p50_伊予": ["p30_備後", "p33_安芸", "p41_周防", "p46_讃岐", "p51_阿波", "p53_豊後", "p54_土佐", "p85_東備後", "p86_西土佐"], "p51_阿波": ["p45_淡路", "p46_讃岐", "p49_紀伊", "p50_伊予", "p54_土佐", "p83_南紀伊"], "p52_肥前": ["p48_筑前", "p55_筑後", "p58_薩摩", "p56_肥後", "p88_南肥後"], "p53_豊後": ["p47_豊前", "p48_筑前", "p50_伊予", "p55_筑後", "p56_肥後", "p57_日向", "p41_周防"], "p54_土佐": ["p50_伊予", "p51_阿波", "p86_西土佐"], "p55_筑後": ["p48_筑前", "p52_肥前", "p53_豊後", "p56_肥後"], "p56_肥後": ["p53_豊後", "p55_筑後", "p57_日向", "p88_南肥後", "p58_薩摩", "p52_肥前"], "p57_日向": ["p53_豊後", "p56_肥後", "p87_南日向", "p88_南肥後"], "p58_薩摩": ["p59_大隅", "p60_種子島", "p87_南日向", "p88_南肥後", "p56_肥後", "p52_肥前"], "p59_大隅": ["p58_薩摩", "p60_種子島", "p87_南日向"], "p60_種子島": ["p58_薩摩", "p59_大隅"], "p62_北伊勢": ["p14_美濃", "p32_尾張", "p63_南伊勢", "p65_南近江"], "p63_南伊勢": ["p43_伊賀", "p44_大和", "p49_紀伊", "p62_北伊勢", "p83_南紀伊"], "p64_北近江": ["p12_越前", "p14_美濃", "p21_若狭", "p24_丹波", "p31_山城", "p65_南近江"], "p65_南近江": ["p14_美濃", "p31_山城", "p43_伊賀", "p44_大和", "p62_北伊勢", "p64_北近江"], "p66_和泉": ["p42_河内", "p45_淡路", "p49_紀伊", "p82_南摂津"], "p67_北下総": ["p08_下野", "p13_武蔵", "p68_南下総", "p80_南常陸"], "p68_南下総": ["p10_常陸", "p13_武蔵", "p25_上総", "p67_北下総", "p80_南常陸"], "p69_陸中": ["p01_陸奥", "p70_陸前", "p73_羽後"], "p70_陸前": ["p69_陸中", "p73_羽後", "p74_北羽前", "p77_南陸前"], "p71_磐城": ["p10_常陸", "p72_岩代", "p77_南陸前"], "p72_岩代": ["p08_下野", "p10_常陸", "p71_磐城", "p75_南羽前", "p77_南陸前", "p92_北上野"], "p73_羽後": ["p01_陸奥", "p69_陸中", "p70_陸前", "p74_北羽前", "p78_庄内"], "p74_北羽前": ["p02_越後", "p70_陸前", "p73_羽後", "p75_南羽前", "p77_南陸前", "p78_庄内"], "p75_南羽前": ["p02_越後", "p72_岩代", "p74_北羽前", "p77_南陸前"], "p77_南陸前": ["p08_下野", "p70_陸前", "p71_磐城", "p72_岩代", "p74_北羽前", "p75_南羽前"], "p78_庄内": ["p02_越後", "p73_羽後", "p74_北羽前"], "p79_西越中": ["p04_能登", "p06_越中", "p09_加賀", "p11_飛騨"], "p80_南常陸": ["p08_下野", "p10_常陸", "p67_北下総", "p68_南下総"], "p81_北大和": ["p31_山城", "p42_河内", "p44_大和", "p49_紀伊"], "p82_南摂津": ["p38_摂津", "p42_河内", "p45_淡路", "p66_和泉"], "p83_南紀伊": ["p44_大和", "p49_紀伊", "p51_阿波", "p63_南伊勢"], "p84_東播磨": ["p18_但馬", "p24_丹波", "p27_播磨", "p38_摂津", "p45_淡路"], "p85_東備後": ["p26_備中", "p30_備後", "p50_伊予"], "p86_西土佐": ["p50_伊予", "p54_土佐"], "p87_南日向": ["p57_日向", "p58_薩摩", "p59_大隅", "p88_南肥後"], "p88_南肥後": ["p57_日向", "p58_薩摩", "p87_南日向", "p56_肥後", "p52_肥前"], "p89_松本": ["p02_越後", "p06_越中", "p11_飛騨", "p07_南信濃", "p90_松代", "p91_上田"], "p90_松代": ["p02_越後", "p89_松本", "p91_上田", "p92_北上野"], "p91_上田": ["p13_武蔵", "p19_甲斐", "p07_南信濃", "p89_松本", "p90_松代", "p92_北上野"], "p92_北上野": ["p02_越後", "p08_下野", "p72_岩代", "p07_南信濃", "p90_松代", "p91_上田", "p93_南上野"], "p93_南上野": ["p08_下野", "p13_武蔵", "p07_南信濃", "p92_北上野"]};
   const POST_MAP_LABEL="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", POST_MAP_IMG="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";
-  function redivide1582(st){
+  function splitShinano245(st){
     if(st.provinces["p89_松本"])return;
-    const old=st.provinces["p61_北信濃"], east=st.provinces["p05_東上野"], west=st.provinces["p76_西上野"];
-    for(const d of PROVINCE_DEFS.slice(88)){const src=d.name==="北上野"?west:d.name==="南上野"?east:old;st.provinces[d.id]={...d,owner:src.owner,adj:POST_ADJ[d.id]};}
-    for(const id of ["p61_北信濃","p05_東上野","p76_西上野"])delete st.provinces[id];
+    const old=st.provinces["p61_北信濃"];
+    for(const d of PROVINCE_DEFS.slice(88,91))st.provinces[d.id]={...d,owner:d.name==="松代"?"上杉家":old.owner};
+    delete st.provinces["p61_北信濃"];
     st.provinces["p07_南信濃"].kokudaka=180000;
-    for(const p of Object.values(st.provinces))p.adj=POST_ADJ[p.id]||[];adjacency233(st);
+    const sh=new Set(["p07_南信濃","p89_松本","p90_松代","p91_上田"]);
+    const alias=id=>id==="p92_北上野"?"p76_西上野":id==="p93_南上野"?"p05_東上野":id;
+    for(const p of Object.values(st.provinces))p.adj=sh.has(p.id)?(POST_ADJ[p.id]||[]).map(alias).filter(id=>st.provinces[id]):(PRE_ADJ[p.id]||[]).filter(id=>id!=="p61_北信濃"&&id!=="p07_南信濃");
+    for(const p of Object.values(st.provinces))for(const id of p.adj)if(st.provinces[id]&&!st.provinces[id].adj.includes(p.id))st.provinces[id].adj.push(p.id);
+    adjacency233(st);
+  }
+  function redivide1582(st){
+    if(st.provinces["p92_北上野"])return;
+    splitShinano245(st);
+    const east=st.provinces["p05_東上野"], west=st.provinces["p76_西上野"];
+    for(const d of PROVINCE_DEFS.slice(91)){const src=d.name==="北上野"?west:east;st.provinces[d.id]={...d,owner:src.owner,adj:POST_ADJ[d.id]};}
+    for(const id of ["p05_東上野","p76_西上野"])delete st.provinces[id];
+    for(const p of Object.values(st.provinces))p.adj=[...(POST_ADJ[p.id]||[])];adjacency233(st);
   }
   const SPLIT1582={"羽柴家":["因幡","但馬","東播磨","西播磨","南摂津","河内","和泉","淡路","北大和"],"池田家":["北摂津"],"明智家":["丹波","山城","南近江","北近江"],"細川家":["丹後"],"丹波家":["若狭"],"織田家":["南伊勢","伊賀","尾張"],"織田信孝家":["美濃"],"柴田家":["越前","加賀","能登","東越中","西越中"],"河尻家":["南信濃","甲斐"],"森家":["松本","松代"],"真田家":["上田"],"滝川家":["北上野","南上野","北伊勢"]};
   for(const [c,l,col] of [["羽柴家","羽柴秀吉","#d69c30"],["豊臣家","豊臣秀吉","#d69c30"],["池田家","池田恒興","#9b7951"],["明智家","明智光秀","#85a9bd"],["細川家","細川藤孝","#789e87"],["丹波家","丹羽長秀","#8d739e"],["織田信孝家","織田信孝","#425e91"],["柴田家","柴田勝家","#a64e42"],["河尻家","河尻秀隆","#9c8a68"],["森家","森長可","#557e65"],["滝川家","滝川一益","#827fa0"],["前田家","前田利家","#bd8050"],["佐々家","佐々成政","#7298a2"],["真田家","真田昌幸","#a93443"],["小早川家","小早川隆景","#b5a44c"],["鍋島家","鍋島直茂","#a78c65"],["黒田家","黒田孝高","#535c68"],["蒲生家","蒲生氏郷","#8e9e70"]]){CLAN_COLORS[c]=col;DAIMYO_INFO[c]={leader:l,advisor:"筆頭家老",style:"領国の維持を図る。"};}
@@ -1470,7 +1488,7 @@
   const hasH94=st=>alive(st,h94(st));
   function event94(id,y,m,t,fn,check=hasH94){addEvent(id,y,m,t,t+"により領土・外交関係が変化した。",fn,check);}
   event94("ev_yamazaki94",1582,6,"山崎の戦い",st=>{for(const n of ["丹波","山城","南近江"])if(findProvByName(st,n)?.owner==="明智家")give(st,"羽柴家",n);if(alive(st,"柴田家")&&findProvByName(st,"北近江")?.owner==="明智家")give(st,"柴田家","北近江");},st=>alive(st,"明智家")&&alive(st,"羽柴家"));
-  event94("ev_jingo94",1582,7,"天正壬午の乱",st=>{give(st,"徳川家","南信濃","松本","甲斐");give(st,"上杉家","松代");give(st,"真田家","北上野");give(st,"北条家","南上野");sub94(st,"真田家","上杉家");setRelation(st,"徳川家","北条家","婚姻");},st=>!!st.provinces["p89_松本"]&&alive(st,"徳川家")&&alive(st,"上杉家")&&alive(st,"北条家"));
+  event94("ev_jingo94",1582,7,"天正壬午の乱",st=>{give(st,"徳川家","南信濃","松本","甲斐");give(st,"上杉家","松代");give(st,"真田家","北上野");give(st,"北条家","南上野");sub94(st,"真田家","上杉家");setRelation(st,"徳川家","北条家","婚姻");},st=>!!st.provinces["p92_北上野"]&&alive(st,"徳川家")&&alive(st,"上杉家")&&alive(st,"北条家"));
   event94("ev_shizuga94",1583,4,"賤ヶ岳の戦い",st=>{give(st,"池田家","美濃");give(st,h94(st),"北摂津","北近江");give(st,"前田家","能登");give(st,"織田家","北伊勢");give(st,"丹波家","越前");give(st,"前田家","加賀");give(st,"佐々家","東越中","西越中");for(const c of ["池田家","丹波家","前田家","細川家"])sub94(st,c,h94(st));},st=>hasH94(st)&&alive(st,"柴田家"));
   event94("ev_mogami94",1583,10,"最上家の庄内占領",st=>give(st,"最上家","庄内"),st=>alive(st,"最上家"));
   event94("ev_okita94",1584,3,"沖田畷の戦い",st=>{give(st,"島津家","筑後","筑前");sub94(st,"龍造寺家","島津家");},st=>alive(st,"島津家")&&alive(st,"龍造寺家"));
@@ -1481,7 +1499,7 @@
   event94("ev_tsutsui94",1585,6,"筒井家の伊賀移封",st=>{give(st,h94(st),"南大和");give(st,"筒井家","伊賀");sub94(st,"筒井家",h94(st));},st=>hasH94(st)&&alive(st,"筒井家"));
   event94("ev_shikoku94",1585,7,"長宗我部征伐",st=>{give(st,h94(st),"阿波","讃岐");give(st,"小早川家","伊予");sub94(st,"小早川家","毛利家");ally94(st,h94(st),"毛利家",120);sub94(st,"長宗我部家",h94(st));},st=>hasH94(st)&&alive(st,"長宗我部家"));
   event94("ev_ishikawa132",1585,11,"石川数正出奔",st=>{give(st,h94(st),"松本");ally94(st,h94(st),"徳川家",120);if(st.relations["徳川家"]?.["北条家"]==="婚姻")setRelation(st,"徳川家","北条家","中立");},st=>hasH94(st)&&alive(st,"徳川家")&&findProvByName(st,"松本")?.owner==="徳川家");
-  event94("ev_toyotomi94",1586,9,"豊臣改姓・関白就任",st=>{renameClanState(st,"羽柴家","豊臣家");st.titles["豊臣家"]={rank:"正一位",post:"なし",courtOffice:"関白"};},st=>alive(st,"羽柴家"));
+  event94("ev_toyotomi94",1586,9,"豊臣改姓・関白就任",st=>{renameClanState(st,"羽柴家","豊臣家");st.titles["豊臣家"]={rank:"従一位",post:"なし",courtOffice:"関白"};},st=>alive(st,"羽柴家"));
   event94("ev_uesugi_sub94",1586,10,"上杉・真田臣従",st=>{sub94(st,"上杉家",h94(st));sub94(st,"真田家",h94(st));});
   event94("ev_kyushu94",1587,5,"九州征伐",st=>{const h=h94(st);for(const p of Object.values(st.provinces))if(p.owner==="島津家"&&!['薩摩','大隅','種子島'].includes(p.name))p.owner=h;give(st,"島津家","薩摩","大隅","種子島");sub94(st,"島津家",h);sub94(st,"大友家",h);give(st,h,"北肥後","南肥後","伊予","筑後","豊前");if(alive(st,"龍造寺家")){renameClanState(st,"龍造寺家","鍋島家");sub94(st,"鍋島家",h);}absorb(st,"十河家",h);if(alive(st,"秋月家")){renameClanState(st,"秋月家","黒田家");sub94(st,"黒田家",h);}give(st,"小早川家","筑前");sub94(st,"小早川家","毛利家");ally94(st,h,"毛利家",120);});
   event94("ev_oda_small94",1587,12,"小田家滅亡",st=>absorb(st,"小田家","佐竹家"),st=>alive(st,"小田家")&&alive(st,"佐竹家"));
@@ -1508,7 +1526,7 @@
   const keepHistorical233=new Set(["ev_mimikawa","ev_okita94","ev_mogami94","ev_awa94","ev_ashina94"]);
   function hiddenHistorical233(st,ev){return (st.kanpaku241||!!st.altRoute233&&!keepHistorical233.has(ev.id))&&!st.triggeredEvents.includes(ev.id);}
   function historicalDisabled(st,ev){return hiddenHistorical233(st,ev)||!!st.disabledHistorical?.includes(ev.id);}
-  function adjacency233(st){for(const [a,b] of [["越後","岩代"],["岩代","越後"]]){const p=findProvByName(st,a),q=findProvByName(st,b);if(p&&q&&!p.adj.includes(q.id))p.adj=[...p.adj,q.id];}}
+  function adjacency233(st){const island=st.provinces["p60_種子島"];if(island){island.adj=["p59_大隅"];for(const p of Object.values(st.provinces))if(p.id!==island.id&&p.id!=="p59_大隅")p.adj=(p.adj||[]).filter(id=>id!==island.id);const osumi=st.provinces["p59_大隅"];if(osumi&&!osumi.adj.includes(island.id))osumi.adj=[...osumi.adj,island.id];}for(const [a,b] of [["越後","岩代"],["岩代","越後"]]){const p=findProvByName(st,a),q=findProvByName(st,b);if(p&&q&&!p.adj.includes(q.id))p.adj=[...p.adj,q.id];}}
   function alliance233(st,a,b,n){for(const c of [a,b]){const l=st.overlords?.[c];if(l)setRelation(st,c,l,"中立");}setRelation(st,a,b,"同盟");st.treatyEnds[treatyKey(a,b)]=monthIndex(st)+n;}
   function choice233(title,options){return new Promise(resolve=>{const d=document.createElement("dialog");const h=document.createElement("h2");h.textContent=title;d.append(h);d.addEventListener("cancel",e=>e.preventDefault());for(const option of options){const b=document.createElement("button");b.textContent=option;b.style.margin="6px";b.onclick=()=>{d.close();d.remove();resolve(option);};d.append(b);}document.body.append(d);d.showModal();});}
   async function branch233(st,logs){if(st.altRoute233)return;const date=monthIndex(st),c=st.playerClan;let route=null;
@@ -1517,7 +1535,7 @@
     if(["上杉家","長尾家"].includes(c)&&date===1577*12+9){if(await choice233("上杉は織田を追撃したか？",["追撃した","追撃しなかった"])==="追撃した")route="上杉謙信の上洛";}
     if(!route)return;st.altRoute233=route;const before=new Set(Object.values(st.provinces).map(p=>p.owner));
     if(route==="信玄上洛"){for(const [v,l] of Object.entries(st.overlords||{}))if(l==="織田家")setRelation(st,v,l,"中立");give(st,"武田家","三河","遠江","美濃","尾張","南近江");give(st,"三好家","和泉");give(st,"足利家","北摂津");setRelation(st,"織田家","足利家","中立");alliance233(st,"足利家","武田家",120);DAIMYO_INFO["武田家"].leader="武田信玄";}
-    if(route==="第二次西上作戦"){absorb(st,"徳川家","武田家");absorb(st,"松平家","武田家");}
+    if(route==="第二次西上作戦"){absorb(st,"徳川家","武田家");absorb(st,"松平家","武田家");st.gold+=100000;st.takedaVictory245=monthIndex(st)+12;logs.push("武田家：軍資金10万貫を獲得。織田家への攻撃成功率＋30ポイント（12か月）。");}
     if(route==="上杉謙信の上洛"){give(st,c,"加賀","越前","北近江","若狭");give(st,"足利家","山城");give(st,"毛利家","東備後");for(const clan of ["山名家","赤松家","別所家"])absorb(st,clan,"毛利家");give(st,"松永家","南大和");for(const [v,l] of Object.entries(st.overlords||{}))if(l==="織田家")setRelation(st,v,l,"中立");for(const [a,b,n] of [[c,"毛利家",120],[c,"足利家",120],["毛利家","足利家",120],["松永家",c,24],["松永家","足利家",24],["本願寺家","足利家",24]])alliance233(st,a,b,n);sub94(st,"宇喜多家","毛利家");DAIMYO_INFO[c].leader="上杉謙信";}
     for(const dead of before)if(!alive(st,dead)){for(const [v,l] of Object.entries(st.overlords||{}))if(v===dead||l===dead)setRelation(st,v,l,"中立");for(const other of Object.keys(st.relations[dead]||{}))if(other!==dead)setRelation(st,dead,other,"中立");}
     if(route!=="信玄上洛")armySet(st,"織田家",Math.floor(armyGet(st,"織田家")/2));
@@ -1550,7 +1568,7 @@
     }finally{for(const k of Object.keys(DAIMYO_INFO))if(!(k in profiles))delete DAIMYO_INFO[k];Object.assign(DAIMYO_INFO,profiles);for(const k of Object.keys(CLAN_COLORS))if(!(k in colors))delete CLAN_COLORS[k];Object.assign(CLAN_COLORS,colors);}
     st.disabledHistorical=off;
   }
-  function scenarioState(clan){if(clan==="長尾家")clan="上杉家";Object.assign(DAIMYO_INFO,JSON.parse(JSON.stringify(BASE_PROFILES)));const st=createInitialState(clan);recordHistoricalClans(st);vassal(st,"波多野家","三好家");const replay241=scenario[0]>1582&&scenario[0]<1600;let split241=false;for(const ev of HISTORICAL_EVENTS){if(ev.year*12+ev.month>(scenario[0]===1616?1600*12+9:scenario[0]*12+scenario[1]))break;if(scenario[0]===1582&&["ev_honnoji_1582","ev_yamazaki94"].includes(ev.id))continue;if(replay241&&!split241&&ev.year*12+ev.month>=1582*12+6){st.year=1582;st.month=6;expireTreaties(st);split94(st,true);ally94(st,"上杉家","伊達家",24);give(st,"北条家","南下総");st.titles["毛利家"].post="副将軍";st.triggeredEvents.push("ev_honnoji_1582");recordHistoricalClans(st);split241=true;}if(replay241&&ev.id==="ev_honnoji_1582")continue;st.year=ev.year;st.month=ev.month;expireTreaties(st);if(ev.checkOccurrence(st).occurred){st.triggeredEvents.push(ev.id);ev.applyEffect(st);recordHistoricalClans(st);}}st.year=scenario[0];st.month=scenario[1];expireTreaties(st);if(scenario[0]===1582){split94(st,true);ally94(st,"上杉家","伊達家",24);give(st,"北条家","南下総");st.triggeredEvents.push("ev_honnoji_1582");}else if(scenario[0]===1616)moriStart183(st);else if(scenario[0]===1615)osakaStart179(st);else if(scenario[0]<1600&&!replay241)scenarioAdjust(st);if(scenario[0]===1584){for(const [a,b,n] of [["毛利家","羽柴家",120],["毛利家","足利家",120],["織田家","徳川家",120],["上杉家","伊達家",24]])if(alive(st,a)&&alive(st,b))alliance233(st,a,b,n);setRelation(st,"織田家","羽柴家","中立");}if(scenario[0]===1587){for(const [a,b] of [["毛利家","豊臣家"],["豊臣家","徳川家"],["毛利家","足利家"]])if(alive(st,a)&&alive(st,b))alliance233(st,a,b,120);sub94(st,"大友家","豊臣家");}if(scenario[0]===1590){const clans=Object.keys(st.relations);for(let i=0;i<clans.length;i++)for(let j=i+1;j<clans.length;j++)setRelation(st,clans[i],clans[j],"中立");st.overlords={};st.vassalSince={};st.treatyEnds={};st.declaredWar={};st.goodwill={};st.goodwillPlans={};}if(scenario[0]===1590){st.kanpaku241=true;st.altRoute233="天下無事ならず";if(alive(st,"豊臣家")){DAIMYO_INFO["豊臣家"].leader="豊臣秀次";if(st.titles["豊臣家"])st.titles["豊臣家"].courtOffice="なし";}}if([1584,1587,1590].includes(scenario[0])){give(st,"織田家","北伊勢");if(scenario[0]===1590){for(const [n,c] of Object.entries({南日向:"伊東",北日向:"秋月",南肥後:"小西",北肥後:"加藤",筑後:"立花",肥前:"黒田",伊予:"福島",讃岐:"生駒",阿波:"蜂須賀",南伊勢:"蒲生",越前:"堀",飛騨:"金森",松本:"徳川",南上野:"真田",伊豆:"徳川"}))give(st,c+"家",n);for(const [a,b] of [["真田","伊達"],["真田","上杉"],["伊達","上杉"]])alliance233(st,a+"家",b+"家",24);for(const c of ["宇喜多","細川","小西","加藤","立花","福島","生駒","蜂須賀","蒲生","堀","金森","池田"])if(alive(st,c+"家"))alliance233(st,"豊臣家",c+"家",12);sub94(st,"小早川家","毛利家");}const y=scenario[0];const ranks={毛利:y===1584?"従四位下":"従三位",徳川:y===1584?"従四位下":"正三位",羽柴:"従四位下",豊臣:y===1590?"従三位":"正一位",上杉:y===1584?"従五位下":"従四位下",伊達:y===1590?"従五位下":"なし",北条:"従四位下",島津:"従四位下",真田:y===1590?"従五位下":"なし",織田:"従三位",宇喜多:y===1584?"なし":"従四位下",細川:"従五位下",前田:y===1584?"従五位下":"従四位下",小早川:y===1584?"従五位下":"従四位下",小西:"従五位下",加藤:"従五位下",立花:"従五位下",福島:"従五位下",生駒:"従五位下",蜂須賀:"従五位下",蒲生:"従四位下",堀:"従五位下",金森:"従五位下",池田:"従五位下",黒田:"従五位下",伊東:"従五位下"};for(const [n,r] of Object.entries(ranks)){const c=n+"家";if(alive(st,c)){st.titles[c]??={post:"なし"};st.titles[c].rank=r;}}if(y>=1587&&alive(st,"徳川家"))st.titles["徳川家"].courtOffice="権大納言";if(y===1590&&alive(st,"豊臣家"))st.titles["豊臣家"].courtOffice="なし";}if(scenario[0]>=1575&&scenario[0]<1600)st.titles["毛利家"].post="副将軍";recordHistoricalClans(st);st.vassalSince={};for(const [c,l] of Object.entries(st.overlords))st.vassalSince[c]={lord:l,since:monthIndex(st)};st.eraLabel=`${st.year}年${st.month}月 ${scenario[2]}`;const k=Object.values(st.provinces).filter(p=>p.owner===clan).reduce((a,p)=>a+p.kokudaka,0);st.gold=initialGold(st,clan);st.troops=Math.floor(k*0.025);st.stories=[{id:"scenario",year:st.year,month:st.month,eraLabel:st.eraLabel,title:clan+"の船出",body:st.eraLabel+"。新たな戦国の歴史を刻む。"}];const prof=clan==="毛利家"?{...DAIMYO_INFO[clan],advisor:st.year>=1593?"福原広俊":"福原貞俊"}:clan==="三好家"&&st.triggeredEvents.includes("ev_miyoshi_death_1564")?{...DAIMYO_INFO[clan],leader:"三好義継"}:DAIMYO_INFO[clan]||getDaimyoProfile(clan);st.chats={[prof.advisor]:[{sender:prof.advisor,isMe:false,text:prof.leader+"様、何なりとお申し付けください。"}]};if(scenario[0]===1560){renameClanState(st,"上杉家","長尾家");if(st.playerClan==="長尾家")st.chats={[prof.advisor]:[{sender:prof.advisor,isMe:false,text:"長尾景虎様、何なりとお申し付けください。"}]};}st.gold=initialGold(st,st.playerClan);st.regionalPools={};initArmies(st);st.live194=true;st.limitExempt194=armyKoku(st,st.playerClan)<100000||Object.values(st.provinces).filter(p=>p.owner===st.playerClan).length<=2;st.defenseExempt228=st.limitExempt194&&armyKoku(st,st.playerClan)<1000000;st.smallClanBonus=armyKoku(st,st.playerClan)<100000;st.goodwillDiscount209=st.smallClanBonus;adjacency233(st);st.initialKoku233=Object.fromEntries(Object.keys(st.relations).map(c=>[c,armyKoku(st,c)]));if(monthIndex(st)<1573*12+7&&alive(st,"武田家")&&alive(st,"本願寺家"))alliance233(st,"武田家","本願寺家",24);return st;}
+  function scenarioState(clan){if(clan==="長尾家")clan="上杉家";Object.assign(DAIMYO_INFO,JSON.parse(JSON.stringify(BASE_PROFILES)));const st=createInitialState(clan);splitShinano245(st);recordHistoricalClans(st);vassal(st,"波多野家","三好家");const replay241=scenario[0]>1582&&scenario[0]<1600;let split241=false;for(const ev of HISTORICAL_EVENTS){if(ev.year*12+ev.month>(scenario[0]===1616?1600*12+9:scenario[0]*12+scenario[1]))break;if(scenario[0]===1582&&["ev_honnoji_1582","ev_yamazaki94"].includes(ev.id))continue;if(replay241&&!split241&&ev.year*12+ev.month>=1582*12+6){st.year=1582;st.month=6;expireTreaties(st);split94(st,true);ally94(st,"上杉家","伊達家",24);give(st,"北条家","南下総");st.titles["毛利家"].post="副将軍";st.triggeredEvents.push("ev_honnoji_1582");recordHistoricalClans(st);split241=true;}if(replay241&&ev.id==="ev_honnoji_1582")continue;st.year=ev.year;st.month=ev.month;expireTreaties(st);if(ev.checkOccurrence(st).occurred){st.triggeredEvents.push(ev.id);ev.applyEffect(st);recordHistoricalClans(st);}}st.year=scenario[0];st.month=scenario[1];expireTreaties(st);if(scenario[0]===1582){split94(st,true);ally94(st,"上杉家","伊達家",24);give(st,"北条家","南下総");st.triggeredEvents.push("ev_honnoji_1582");}else if(scenario[0]===1616)moriStart183(st);else if(scenario[0]===1615)osakaStart179(st);else if(scenario[0]<1600&&!replay241)scenarioAdjust(st);if(scenario[0]===1584){for(const [a,b,n] of [["毛利家","羽柴家",120],["毛利家","足利家",120],["織田家","徳川家",120],["上杉家","伊達家",24]])if(alive(st,a)&&alive(st,b))alliance233(st,a,b,n);setRelation(st,"織田家","羽柴家","中立");}if(scenario[0]===1587){for(const [a,b] of [["毛利家","豊臣家"],["豊臣家","徳川家"],["毛利家","足利家"]])if(alive(st,a)&&alive(st,b))alliance233(st,a,b,120);sub94(st,"大友家","豊臣家");}if(scenario[0]===1590){const clans=Object.keys(st.relations);for(let i=0;i<clans.length;i++)for(let j=i+1;j<clans.length;j++)setRelation(st,clans[i],clans[j],"中立");st.overlords={};st.vassalSince={};st.treatyEnds={};st.declaredWar={};st.goodwill={};st.goodwillPlans={};}if(scenario[0]===1590){st.kanpaku241=true;st.altRoute233="天下無事ならず";if(alive(st,"豊臣家")){DAIMYO_INFO["豊臣家"].leader="豊臣秀次";if(st.titles["豊臣家"])st.titles["豊臣家"].courtOffice="なし";}}if([1584,1587,1590].includes(scenario[0])){give(st,"織田家","北伊勢");if(scenario[0]===1590){for(const [n,c] of Object.entries({南日向:"伊東",北日向:"秋月",南肥後:"小西",北肥後:"加藤",筑後:"立花",肥前:"黒田",伊予:"福島",讃岐:"生駒",阿波:"蜂須賀",南伊勢:"蒲生",越前:"堀",飛騨:"金森",松本:"徳川",南上野:"真田",伊豆:"徳川"}))give(st,c+"家",n);for(const [a,b] of [["真田","伊達"],["真田","上杉"],["伊達","上杉"]])alliance233(st,a+"家",b+"家",24);for(const c of ["宇喜多","細川","小西","加藤","立花","福島","生駒","蜂須賀","蒲生","堀","金森","池田"])if(alive(st,c+"家"))alliance233(st,"豊臣家",c+"家",12);sub94(st,"小早川家","毛利家");}const y=scenario[0];const ranks={毛利:y===1584?"従四位下":"従三位",徳川:y===1584?"従四位下":"正三位",羽柴:"従四位下",豊臣:y===1590?"従三位":"従一位",上杉:y===1584?"従五位下":"従四位下",伊達:y===1590?"従五位下":"なし",北条:"従四位下",島津:"従四位下",真田:y===1590?"従五位下":"なし",織田:"従三位",宇喜多:y===1584?"なし":"従四位下",細川:"従五位下",前田:y===1584?"従五位下":"従四位下",小早川:y===1584?"従五位下":"従四位下",小西:"従五位下",加藤:"従五位下",立花:"従五位下",福島:"従五位下",生駒:"従五位下",蜂須賀:"従五位下",蒲生:"従四位下",堀:"従五位下",金森:"従五位下",池田:"従五位下",黒田:"従五位下",伊東:"従五位下"};for(const [n,r] of Object.entries(ranks)){const c=n+"家";if(alive(st,c)){st.titles[c]??={post:"なし"};st.titles[c].rank=r;}}if(y>=1587&&alive(st,"徳川家"))st.titles["徳川家"].courtOffice="権大納言";if(y===1590&&alive(st,"豊臣家"))st.titles["豊臣家"].courtOffice="なし";}if(scenario[0]>=1575&&scenario[0]<1600)st.titles["毛利家"].post="副将軍";recordHistoricalClans(st);st.vassalSince={};for(const [c,l] of Object.entries(st.overlords))st.vassalSince[c]={lord:l,since:monthIndex(st)};st.eraLabel=`${st.year}年${st.month}月 ${scenario[2]}`;const k=Object.values(st.provinces).filter(p=>p.owner===clan).reduce((a,p)=>a+p.kokudaka,0);st.gold=initialGold(st,clan);st.troops=Math.floor(k*0.025);st.stories=[{id:"scenario",year:st.year,month:st.month,eraLabel:st.eraLabel,title:clan+"の船出",body:st.eraLabel+"。新たな戦国の歴史を刻む。"}];const prof=clan==="毛利家"?{...DAIMYO_INFO[clan],advisor:st.year>=1593?"福原広俊":"福原貞俊"}:clan==="三好家"&&st.triggeredEvents.includes("ev_miyoshi_death_1564")?{...DAIMYO_INFO[clan],leader:"三好義継"}:DAIMYO_INFO[clan]||getDaimyoProfile(clan);st.chats={[prof.advisor]:[{sender:prof.advisor,isMe:false,text:prof.leader+"様、何なりとお申し付けください。"}]};if(scenario[0]===1560){renameClanState(st,"上杉家","長尾家");if(st.playerClan==="長尾家")st.chats={[prof.advisor]:[{sender:prof.advisor,isMe:false,text:"長尾景虎様、何なりとお申し付けください。"}]};}normalizeTitles245(st);st.gold=initialGold(st,st.playerClan);st.regionalPools={};initArmies(st);st.live194=true;st.limitExempt194=armyKoku(st,st.playerClan)<100000||Object.values(st.provinces).filter(p=>p.owner===st.playerClan).length<=2;st.defenseExempt228=st.limitExempt194&&armyKoku(st,st.playerClan)<1000000;st.smallClanBonus=armyKoku(st,st.playerClan)<100000;st.goodwillDiscount209=st.smallClanBonus;adjacency233(st);st.initialKoku233=Object.fromEntries(Object.keys(st.relations).map(c=>[c,armyKoku(st,c)]));if(monthIndex(st)<1573*12+7&&alive(st,"武田家")&&alive(st,"本願寺家"))alliance233(st,"武田家","本願寺家",24);if(scenario[0]===1575&&alive(st,"足利家")&&alive(st,"毛利家"))alliance233(st,"足利家","毛利家",120);normalizeTitles245(st);ensureGoodwill245(st);initCause245(st);return st;}
   // =========================================================================
   // 4. 白地図（線画）と、事前に切り出した国領域データの読込
   // =========================================================================
@@ -1607,7 +1625,21 @@
     const [postImg,postRaw]=await Promise.all([loadImage("data:image/png;base64,"+POST_MAP_IMG),decodeLabelMap(POST_MAP_LABEL)]);
     const postLabel=new Uint8Array(N),postWall=new Uint8Array(N);
     for(let i=0;i<N;i++){if(postRaw[i]===255)postWall[i]=1;else postLabel[i]=postRaw[i];}
-    mapVariants=[[img,mapLabel,mapWall],[postImg,postLabel,postWall]];
+    // Combine the old Ueno map with the post-1582 Shinano division.
+    const preSh=n=>n===7||n===61, postSh=n=>n===7||n===89||n===90||n===91;
+    const hybridLabel=mapLabel.slice(),hybridWall=mapWall.slice();
+    const hybridImg=document.createElement("canvas");hybridImg.width=MAP_W;hybridImg.height=MAP_H;
+    const hc=hybridImg.getContext("2d");hc.drawImage(img,0,0);
+    const oldPixels=hc.getImageData(0,0,MAP_W,MAP_H);hc.drawImage(postImg,0,0);const newPixels=hc.getImageData(0,0,MAP_W,MAP_H);
+    for(let i=0;i<N;i++){
+      const inside=preSh(mapLabel[i])||(mapWall[i]&&postSh(postLabel[i])&&[i-2,i+2,i-2*MAP_W,i+2*MAP_W].some(j=>preSh(mapLabel[j])));
+      if(!inside)continue;
+      hybridLabel[i]=postLabel[i];hybridWall[i]=postWall[i];
+      if(!postSh(postLabel[i])&&postLabel[i]){hybridLabel[i]=mapLabel[i]===61?89:mapLabel[i];hybridWall[i]=0;}
+      else oldPixels.data.set(newPixels.data.subarray(i*4,i*4+4),i*4);
+    }
+    hc.putImageData(oldPixels,0,0);
+    mapVariants=[[img,mapLabel,mapWall],[postImg,postLabel,postWall],[hybridImg,hybridLabel,hybridWall]];
   }
 
   function hexToRgb(hex) {
@@ -1636,7 +1668,7 @@
   let selectedProvinceId = null;
 
   // 官位・幕府役職（1560年春の初期設定。官位・役職のない家は「なし」）
-  const RANKS = ["なし","従五位下","正五位下","従四位下","従四位上","正四位下","従三位","正三位","従二位","正二位","従一位","正一位"];
+  const RANKS = ["なし","従五位下","正五位下","従四位下","従四位上","正四位下","従三位","正三位","従二位","正二位","従一位"];
   const PROMOTION_POSTS = ["守護","外様衆","御供衆","相伴衆","管領","副将軍"];
   const POSTS = ["なし","奉公衆","外様衆","御供衆","守護","相伴衆","羽州探題","奥州探題","九州探題","関東管領","管領","副将軍","征夷大将軍"];
   const POST_PRESTIGE = {守護:180,外様衆:225,御供衆:270,相伴衆:315,管領:360,副将軍:405,征夷大将軍:450,奉公衆:180,羽州探題:225,奥州探題:270,九州探題:315,関東管領:360};
@@ -1646,7 +1678,7 @@
   function prestigeFor(st,c){const t=c==="足利家"?{rank:"正二位",post:"征夷大将軍"}:st.titles[c]||{rank:"なし",post:"なし"};return Math.max(0,Math.min(1500,20*Object.values(st.provinces).filter(p=>p.owner===c).length+50*Math.max(0,RANKS.indexOf(({"従四位":"従四位下","従五位":"従五位下"})[t.rank]||t.rank))+(POST_PRESTIGE[t.post]||0)+(t.courtOffice==="右大臣"?400:0))-(st.prestigePenalty?.[c]||0));}
   function prestige(c){return prestigeFor(gameState,c);}
   function initialGold(st,c){return c==="足利家"?100000:Math.round(Object.values(st.provinces).filter(p=>p.owner===c).reduce((a,p)=>a+p.kokudaka,0)/100+prestigeFor(st,c)*100);}
-  function submissionRank(c){const order=["なし","従八位下","従八位上","正八位下","正八位上","従七位下","従七位上","正七位下","正七位上","従六位下","従六位上","正六位下","正六位上","従五位下","従五位上","正五位下","正五位上","従四位下","従四位上","正四位下","正四位上","従三位","正三位","従二位","正二位","従一位","正一位"];const r=titles(c).rank;return Math.max(0,order.indexOf(({"従四位":"従四位下","従五位":"従五位下","正五位":"正五位下","正四位":"正四位下"})[r]||r));}
+  function submissionRank(c){const order=["なし","従八位下","従八位上","正八位下","正八位上","従七位下","従七位上","正七位下","正七位上","従六位下","従六位上","正六位下","正六位上","従五位下","従五位上","正五位下","正五位上","従四位下","従四位上","正四位下","正四位上","従三位","正三位","従二位","正二位","従一位"];const r=titles(c).rank;return Math.max(0,order.indexOf(({"従四位":"従四位下","従五位":"従五位下","正五位":"正五位下","正四位":"正四位下"})[r]||r));}
   function submissionPost(c){return Math.max(0,POSTS.indexOf(titles(c).post));}
   function submissionEligible(lord,subject){return lord!==subject&&alive(gameState,lord)&&alive(gameState,subject)&&armyKoku(gameState,lord)>=2*armyKoku(gameState,subject)&&(submissionRank(lord)>submissionRank(subject)||(titles(lord).rank==="なし"&&titles(subject).rank==="なし"))&&prestige(lord)>prestige(subject)&&(submissionPost(lord)>submissionPost(subject)||(titles(lord).post==="なし"&&titles(subject).post==="なし"));}
   function vassalChance(a,b){if(b==="足利家"||hasLivingVassals211(gameState,b)||!submissionEligible(a,b))return 0;const k=c=>Object.values(gameState.provinces).filter(p=>p.owner===c).reduce((n,p)=>n+p.kokudaka,0);if(2*k(b)>k(a))return 0;return Math.max(0.05,Math.min(0.95,0.45+0.25*Math.log2(Math.max(1,k(a))/Math.max(1,k(b)))+(prestige(a)-prestige(b))/1000));}
@@ -1654,24 +1686,8 @@
   function institution(c){return c==="朝廷"||c==="幕府";}
   function shogunAlive(){return Object.values(gameState.provinces).some(p=>p.owner==="足利家");}
   function titleReply(target,msg){
-    const court=target==="朝廷", key=court?"rank":"post", list=court?RANKS:POSTS, t=titles(gameState.playerClan);
-    if(gameState.playerClan==="足利家")return "足利家の官位・役職は正二位・征夷大将軍に固定されています。";
-    if(!court&&!shogunAlive())return "幕府が存続しておらず、任命できません。";
-    if(!court&&gameState.playerClan==="足利家")return "将軍自身への幕府役職任命はできません。";
-    const requested=[...list].reverse().find(x=>x!=="なし"&&msg.includes(x));
-    const pending=gameState.titleOffers[target];
-    const desired=requested || (/承諾|了承|支払|献金|寄進|払う/.test(msg)&&pending?pending.title:list[Math.max(0,list.indexOf(court?(({"従四位":"従四位下","従五位":"従五位下"})[t[key]]||t[key]):t[key]))+1]);
-    if(!desired||list.indexOf(desired)<=Math.max(0,list.indexOf(court?(({"従四位":"従四位下","従五位":"従五位下"})[t[key]]||t[key]):t[key])))return "現在の地位以上の任命をお申し出ください。";
-    if(!court&&desired==="征夷大将軍")return "将軍職は献金によって授与できません。";
-    if(!court&&["管領","関東管領","九州探題","奥州探題","羽州探題"].includes(desired)&&Object.keys(gameState.titles).some(c=>c!==gameState.playerClan&&titles(c).post===desired&&Object.values(gameState.provinces).some(p=>p.owner===c)))return "その役職には現職者がおります。";
-    const price=(court?1500:900)*list.indexOf(desired)+(court?1000:600)*Math.max(0,list.indexOf(desired)-Math.max(0,list.indexOf(court?(({"従四位":"従四位下","従五位":"従五位下"})[t[key]]||t[key]):t[key]))-1);
-    const amount=msg.match(/([0-9０-９,，]+)\s*貫/); const offer=amount?Number(amount[1].normalize("NFKC").replace(/,/g,"")):null;
-    gameState.titleOffers[target]={title:desired,price};
-    if(!/献金|寄進|支払|払う|承諾|了承/.test(msg))return `${desired}への任命には${price}貫の献金を求めます。金額を提示するか「承諾」とご返答ください。`;
-    const pay=offer??(/承諾|了承/.test(msg)&&pending?.title===desired?pending.price:null);
-    if(pay===null||pay<price)return `${desired}には${price}貫が必要です。これ以上の減額は難しいところです。`;
-    if(!Number.isSafeInteger(pay)||pay>gameState.gold)return "軍資金が不足しております。献金は行われませんでした。";
-    gameState.gold-=pay;t[key]=desired;delete gameState.titleOffers[target];return `${pay}貫の献金を受領し、${desired}に任命いたしました。月収は変わりません。`;
+    if(target==="朝廷")return "官位は自領をタップし、朝廷の10回分割納付で取得してください。";
+    return purchasePost248(gameState);
   }
   function createInitialState(playerClan) {
     DAIMYO_INFO["足利家"].leader = "足利義輝";
@@ -1726,7 +1742,7 @@
       month: 4,
       eraLabel: "1560年4月末 桶狭間前夜",
       title: `${playerClan}の船出（永禄三年・春）`,
-      body: `永禄三年（1560年）四月末。${prof.leader}率いる${playerClan}は乱世の渦中に立っている。\n北信濃は武田家の勢力下にあり、飛騨では姉小路家が独立を保ち、近江・伊勢・下総・羽前など各地の領主たちがそれぞれの思惑で動き始めている。\n今こそ内政・外交・用兵を定め、自らの手で歴史を刻む時である。`
+      body: `永禄三年（1560年）四月末。${prof.leader}率いる${playerClan}は乱世の渦中に立っている。\n松本・上田・南信濃は武田家、松代は上杉家の勢力下にあり、飛騨では姉小路家が独立を保ち、近江・伊勢・下総・羽前など各地の領主たちがそれぞれの思惑で動き始めている。\n今こそ内政・外交・用兵を定め、自らの手で歴史を刻む時である。`
     };
 
     const chats = {
@@ -1794,7 +1810,7 @@
   }
 
   function armyKoku(st,c){return Object.values(st.provinces).filter(p=>p.owner===c).reduce((n,p)=>n+p.kokudaka,0);}
-  function armyRate(st,c){return c===st.playerClan?70:35;}
+  function armyRate(st,c){return c===st.playerClan?(causeActive245(st,"一領具足")?100:70):35;}
   function regionalCap(st,c,koku){return Math.floor(koku*armyRate(st,c)/1000);}
   function armyCap(st,c){return regionalCap(st,c,armyKoku(st,c));}
   function initArmies(st){if(st.regionalPools&&Object.keys(st.regionalPools).length&&st.live194){for(const c of new Set(Object.values(st.provinces).map(p=>p.owner)))armyRegions(st,c);return;}st.aid=0;st.aidGroups=[];st.armies={};st.regionalPools={};for(const c of new Set(Object.values(st.provinces).map(p=>p.owner)))st.armies[c]=Math.floor(armyKoku(st,c)*0.025);st.troops=st.armies[st.playerClan]||0;for(const c of Object.keys(st.armies))armyRegions(st,c);}
@@ -1802,7 +1818,7 @@
   function armySet(st,c,n){const gs=armyRegions(st,c),old=gs.reduce((a,g)=>a+g.n,0);n=Math.min(armyCap(st,c),Math.max(0,Math.floor(n)));if(n===old)return;let left=n;for(let i=0;i<gs.length;i++){const g=gs[i];const v=Math.min(regionalCap(st,c,g.koku),i===gs.length-1?left:Math.floor(n*(old?g.n/old:g.koku/Math.max(1,armyKoku(st,c)))));g.n=v;left-=v;}for(const g of gs){const add=Math.min(left,regionalCap(st,c,g.koku)-g.n);g.n+=add;left-=add;}saveRegions(st,c,gs);}
   function updateSmallClanBonus(st){if(st.defenseExempt228===undefined)st.defenseExempt228=!!st.limitExempt194;if(armyKoku(st,st.playerClan)>=1000000)st.defenseExempt228=false;if(st.goodwillDiscount209&&armyKoku(st,st.playerClan)>=1000000)st.goodwillDiscount209=false;if(armyKoku(st,st.playerClan)>1000000)st.limitExempt194=false;if(st.smallClanBonus&&armyKoku(st,st.playerClan)>1000000)st.smallClanBonus=false;}
   function smallClanFactor(st,c){updateSmallClanBonus(st);return st.smallClanBonus&&c===st.playerClan?4:1;}
-  function recoverArmies(st){for(const c of new Set(Object.values(st.provinces).map(p=>p.owner))){const gs=armyRegions(st,c);for(const g of gs)g.n=Math.max(g.n,Math.min(Math.floor(g.koku*.035),g.n+Math.floor(g.koku*.0005)*smallClanFactor(st,c)));saveRegions(st,c,gs);}}
+  function recoverArmies(st){for(const c of new Set(Object.values(st.provinces).map(p=>p.owner))){const gs=armyRegions(st,c);for(const g of gs)g.n=Math.max(g.n,Math.min(Math.floor(g.koku*(c===st.playerClan&&causeActive245(st,"一領具足")?.1:.035)),g.n+Math.floor(g.koku*.0005)*smallClanFactor(st,c)));saveRegions(st,c,gs);}}
   function totalArmy(st,c){return armyGet(st,c)+(c===st.playerClan?(st.aid||0):0);}
   function loseArmy(st,c,n){if(c===st.playerClan){const a=st.aid||0, loss=Math.min(a,Math.round(n*a/Math.max(1,totalArmy(st,c))));let remaining=loss, pool=a;for(const g of st.aidGroups||[]){const cut=Math.min(g.n,remaining,Math.round(remaining*g.n/Math.max(1,pool)));pool-=g.n;g.n-=cut;remaining-=cut;}st.aid=a-loss;n-=loss;}armySet(st,c,armyGet(st,c)-n);}
   function armyRegions(st,c){
@@ -1829,8 +1845,12 @@
   function battleLoss(prov,actor,held,logs){
     const st=gameState,d=prov.owner,forces=attackForces(prov,actor),aN=forces.reduce((n,x)=>n+x.n,0),own=regionalArmy(st,d,prov),aid=defensiveAid(st,d,actor,prov).filter(x=>!forces.some(f=>f.clan===x.clan)),dN=own+aid.reduce((n,x)=>n+x.n,0);
     const rate=held?.04:.10;
-    const lossRatio=held?1.5:1;
-    const targetLoss=Math.min(dN,Math.ceil(dN*rate),Math.floor(aN/lossRatio));
+    let lossRatio=held?1.5:1;
+    const requester=st.soloAid?st.playerClan:actor;
+    if(requester===st.playerClan&&causeActive245(st,"三本の矢")&&held)lossRatio=1;
+    if(requester===st.playerClan&&causeActive245(st,"鬼島津"))lossRatio=.5;
+    if(d===st.playerClan&&causeActive245(st,"鬼島津"))lossRatio=2;
+    let targetLoss=Math.min(dN,Math.ceil(dN*rate),Math.floor(aN/lossRatio));if(lossRatio===.5)targetLoss-=targetLoss%2;
     const al=Math.min(aN,Math.round(targetLoss*lossRatio));
     let remaining=targetLoss,pool=dN;
     const share=n=>{const loss=Math.min(n,remaining,Math.round(remaining*n/Math.max(1,pool)));remaining-=loss;pool-=n;return loss;};
@@ -1873,13 +1893,21 @@
     const local=component(prov);
     return Object.values(ps).some(p=>p.owner===owner&&!seen.has(p.id)&&component(p)>local);
   }
-  function attackWinChance(prov,actor,surprise=false){
+  function attackWinChance(prov,actor,surprise=false,gekokujou=false){
     if(!attackForces(prov,actor).length)return 0;
-    const base=Math.min(1,1-defenseChance(prov,actor)+(surprise?.25:0)+(isolatedTerritory(gameState,prov)?.30:0)+(smallClanFactor(gameState,actor)===4?.20:0));
-    const stronger=actor!==gameState.playerClan && armyKoku(gameState,prov.owner)>armyKoku(gameState,actor) && totalArmy(gameState,prov.owner)>totalArmy(gameState,actor);
-    return Math.max(0,base-(stronger?.50:0));
+    const st=gameState,me=st.playerClan,requester=st.soloAid?me:actor;
+    const base=1-defenseChance(prov,actor)+(surprise?.25:0)+(isolatedTerritory(st,prov)?.30:0)+(smallClanFactor(st,requester)===4?.20:0);
+    const stronger=requester!==me&&armyKoku(st,prov.owner)>armyKoku(st,actor)&&armyGet(st,prov.owner)>armyGet(st,actor);
+    return causeChance245(st,prov,requester,base-(stronger?.50:0)+(gekokujou?.50:0));
   }
-  function defenseHolds(prov,actor,surprise=false){return Math.random()>=attackWinChance(prov,actor,surprise);}
+  let battleGekoku245=false;
+  function defenseHolds(prov,actor,surprise=false){
+    const st=gameState,requester=st.soloAid?st.playerClan:actor;
+    battleGekoku245=requester===st.playerClan&&armyKoku(st,prov.owner)>armyKoku(st,requester)&&armyGet(st,prov.owner)>armyGet(st,requester)&&Math.random()<1/3;
+    const held=Math.random()>=attackWinChance(prov,actor,surprise,battleGekoku245);
+    if(held&&prov.name==="豊後"&&prov.owner===st.playerClan&&causeActive245(st,"九州探題の威"))(st.otomoCounter245 ||= {})[requester]=monthIndex(st)+1;
+    return held;
+  }
   function canReachAttack(id,clan){
     const ps=gameState.provinces, target=ps[id];
     if(!target || target.owner===clan || protectedRelation(clan,target.owner))return false;
@@ -1897,15 +1925,15 @@
   // 6. 半透明勢力図オーバーレイ＆3ヶ国以上勢力の大文字太字表示
   // =========================================================================
   CLAN_COLORS["京極家"]="#367f91";CLAN_COLORS["浅野家"]="#9256a8";CLAN_COLORS["中村家"]="#4b8750";
-  let failedAttack224 = null;
-  function showFailedAttack224(id) {
+  let failedAttack224 = [];
+  function showFailedAttack224(id,label="攻撃失敗") {
     const def=PROVINCE_DEFS.find(d=>d.id===id);
     const world=document.getElementById("map-world");
     if(!def||!world)return;
-    world.querySelector(".attack-failure224")?.remove();
+    
     const el=document.createElement("div");
     el.className="attack-failure224";
-    el.textContent="攻撃失敗";
+    el.textContent=label;
     el.style.left=(def.cx/MAP_W*100)+"%";
     el.style.top=(def.cy/MAP_H*100)+"%";
     world.appendChild(el);
@@ -1913,7 +1941,7 @@
   }
   function renderMapOverlay() {
     if (!mapImg || !mapLabel || !mapCanvas || !gameState) return;
-    if(mapVariants)[mapImg,mapLabel,mapWall]=mapVariants[gameState.provinces["p89_松本"]?1:0];
+    if(mapVariants)[mapImg,mapLabel,mapWall]=mapVariants[gameState.provinces["p92_北上野"]?1:gameState.provinces["p89_松本"]?2:0];
     const W = MAP_W, H = MAP_H, N = W * H;
 
     const selectedOwner = gameState.provinces[selectedProvinceId]?.owner;
@@ -2213,8 +2241,10 @@
     });
   }
 
-  function pendingAttack(){return parseSubjectMovements(gameState.plans.join("。\n")).find(m=>m.actor===gameState.playerClan && gameState.provinces[m.provId]?.owner!==m.actor);}
-  function attackTargetAllowed(id){const pending=pendingAttack();return !pending && !(gameState.aidOrders||[]).some(o=>o.id!==id);}
+  function plannedAttacks245(){return [...new Set(parseSubjectMovements(gameState.plans.join("。\n")).filter(m=>m.actor===gameState.playerClan&&gameState.provinces[m.provId]?.owner!==m.actor).map(m=>m.provId))];}
+  function attackLimit245(st){return causeActive245(st,"三本の矢")?2:1;}
+  function queuedTargets245(){return new Set([...plannedAttacks245(),...(gameState.aidOrders||[]).map(o=>o.id)]);}
+  function attackTargetAllowed(id){return !plannedAttacks245().includes(id)&&(queuedTargets245().has(id)||queuedTargets245().size<attackLimit245(gameState));}
   function addPlanItem(text) {
     if (!gameState) return;
     gameState.plans.push(text);
@@ -2245,10 +2275,10 @@
   }
   function canRequestAid(target){
     const me=gameState.playerClan;
-    return monthIndex(gameState)>=(gameState.aidCooldown?.[me]?.[target]||0) && !fellowVassals(gameState,me,target) && goodwill(gameState,me,target)>=40 && target!==me && alive(gameState,target) && directAidRelation(target) && !hostileOrWar(me,target) && gameState.relations[me]?.[target]!=="停戦";
+    return (causeActive245(gameState,"室町幕府再興")||monthIndex(gameState)>=(gameState.aidCooldown?.[me]?.[target]||0)) && !fellowVassals(gameState,me,target) && goodwill(gameState,me,target)>=40 && target!==me && alive(gameState,target) && directAidRelation(target) && !hostileOrWar(me,target) && gameState.relations[me]?.[target]!=="停戦";
   }
 
-  function consumeAid206(target,logs){const st=gameState,me=st.playerClan;setGoodwill(st,me,target,Math.max(0,goodwill(st,me,target)-40));((st.aidCooldown ||= {})[me] ||= {})[target]=monthIndex(st)+2;logs.push(`${target}への援軍要請：親善値40消費（残り${goodwill(st,me,target)}/100）、再要請まで2か月。`);}
+  function consumeAid206(target,logs){const st=gameState,me=st.playerClan;setGoodwill(st,me,target,Math.max(0,goodwill(st,me,target)-40));((st.aidCooldown ||= {})[me] ||= {})[target]=monthIndex(st)+(causeActive245(st,"室町幕府再興")?0:2);logs.push(`${target}への援軍要請：親善値40消費（残り${goodwill(st,me,target)}/100）、再要請まで${causeActive245(st,"室町幕府再興")?0:2}か月。`);}
   function recordAid(target,count){(gameState.aidGroups ||= []).push({clan:target,n:count,end:monthIndex(gameState)+4});}
   function returnAid(st,logs,all=false){const keep=[];for(const g of st.aidGroups||[]){if(!all&&g.end>monthIndex(st)){keep.push(g);continue;}st.aid=Math.max(0,(st.aid||0)-g.n);if(alive(st,g.clan)){const old=armyGet(st,g.clan);armySet(st,g.clan,old+g.n);logs.push(`援軍帰還：${g.clan}へ${g.n}人帰還（兵力上限内で反映）。`);}else{logs.push(`援軍解散：${g.clan}は滅亡したため${g.n}人が離脱。`);}}st.aidGroups=keep;}
   function aidAmount(target){
@@ -2257,7 +2287,7 @@
   }
   let aidSelection=null;
   function aidDispatchCount(target,p){return Math.min(armyGet(gameState,gameState.playerClan),Math.floor(regionalArmy(gameState,target,p)/2));}
-  function aidSelectable(target,p){return !!p&&!aiBusy&&canRequestAid(target)&&aidTargets(target).some(q=>q.id===p.id)&&aidDispatchCount(target,p)>0&&!(gameState.aidOrders||[]).some(o=>o.clan===target||o.id!==p.id)&&!(pendingAttack()&&pendingAttack().provId!==p.id);}
+  function aidSelectable(target,p){return !!p&&!aiBusy&&canRequestAid(target)&&aidTargets(target).some(q=>q.id===p.id)&&aidDispatchCount(target,p)>0&&!(gameState.aidOrders||[]).some(o=>o.clan===target)&&(queuedTargets245().has(p.id)||queuedTargets245().size<attackLimit245(gameState));}
   function closeAidSelection(){aidSelection=null;document.getElementById("aid-map-banner")?.remove();renderMapOverlay();}
   function openAid(provId,x,y){
     const target=gameState.provinces[provId].owner;
@@ -2320,6 +2350,7 @@
       });
     }
     if(isOwn){
+    addBtn("朝廷", "", aiBusy, () => openCourt248());
     addBtn(prov.castle>=100?"防御(最大)":"防御", "", prov.castle>=100||used194(prov,"defense"), () => openDefense(provId,clientX,clientY));
     addBtn("購入", "", used194(prov,"recruit")||armyRegions(gameState,gameState.playerClan).some(g=>g.provs.includes(prov)&&g.n>=regionalCap(gameState,gameState.playerClan,g.koku)), () => openRecruitment(provId));
     addBtn(prov.kokudaka>=developmentCap(prov)?"開発(最大)":"開発", "", prov.kokudaka>=developmentCap(prov)||used194(prov,"development"), () => openDevelopment(provId));
@@ -2486,9 +2517,7 @@
   function applyPlayerPlansToState(combinedText) {
     const logs = [];
     const moves = parseSubjectMovements(combinedText);
-    const first=moves.find(m=>m.actor===gameState.playerClan && gameState.provinces[m.provId]?.owner!==m.actor && canReachAttack(m.provId,m.actor) && !protectedRelation(m.actor,gameState.provinces[m.provId].owner));
-    const joint=new Set(first?[first.provId]:[]);
-    let attacked=false;
+    const attacked=new Set();
     const orders=[...(gameState.aidOrders||[])];
 
     for (const mv of moves) {
@@ -2507,17 +2536,18 @@
 
       const prevOwner = prov.owner;
       if(protectedRelation(mv.actor,prevOwner)){logs.push(`${prevOwner}との盟約・主従関係があるため進軍を見送った。`);continue;}
-      if(attacked || mv!==first)continue;
-      attacked=true;
+      if(attacked.has(prov.id)||attacked.size>=attackLimit245(gameState))continue;
+      attacked.add(prov.id);
       const warKey = `${mv.actor}->${prevOwner}`;
       const surprise=!hostileOrWar(mv.actor,prevOwner);
       if(surprise) applySurprisePenalty(mv.actor,prevOwner,logs);
-      const dispatched=aidOrders(prov).filter(o=>aidDispatchCount(o.clan,prov)>0);const held=defenseHolds(prov,mv.actor,surprise);battleLoss(prov,mv.actor,held,logs);for(const o of dispatched)consumeAid206(o.clan,logs);if(held){if(mv.actor===gameState.playerClan)failedAttack224=prov.id;logs.push(`${mv.actor}の${prov.name}侵攻は防衛軍に撃退された。`);continue;}
+      const dispatched=aidOrders(prov).filter(o=>aidDispatchCount(o.clan,prov)>0);const held=defenseHolds(prov,mv.actor,surprise);battleLoss(prov,mv.actor,held,logs);for(const o of dispatched)consumeAid206(o.clan,logs);if(held){if(mv.actor===gameState.playerClan)failedAttack224.push([prov.id,"攻撃失敗"]);logs.push(`${mv.actor}の${prov.name}侵攻は防衛軍に撃退された。`);continue;}
       prov.owner = mv.actor;
+      afterConquest245(gameState,prov,prevOwner,logs);
       logs.push(`${mv.actor}が隣接する${mv.provName}へ進軍し、${prevOwner}の守りを破って${mv.provName}を掌握した。`);
     }
 
-    for(const o of orders){if(attacked||joint.has(o.id))continue;const p=gameState.provinces[o.id];if(!p||!aidOrders(p).some(x=>x.clan===o.clan))continue;const old=p.owner;attacked=true;const requester=gameState.playerClan;const surprise=!hostileOrWar(requester,old);if(surprise)applySurprisePenalty(requester,old,logs);gameState.soloAid=o;const held=defenseHolds(p,o.clan,surprise);battleLoss(p,o.clan,held,logs);delete gameState.soloAid;consumeAid206(o.clan,logs);if(!held)p.owner=requester;else failedAttack224=p.id;logs.push(`${o.clan}の援軍が${p.name}を攻撃：${held?"撃退":`${requester}が占領`}。`);}
+    for(const o of orders){if(attacked.has(o.id)||attacked.size>=attackLimit245(gameState))continue;const p=gameState.provinces[o.id];if(!p||!aidOrders(p).some(x=>x.clan===o.clan))continue;const old=p.owner;attacked.add(o.id);const requester=gameState.playerClan;const surprise=!hostileOrWar(requester,old);if(surprise)applySurprisePenalty(requester,old,logs);gameState.soloAid=o;const held=defenseHolds(p,o.clan,surprise);battleLoss(p,o.clan,held,logs);delete gameState.soloAid;consumeAid206(o.clan,logs);if(!held){p.owner=requester;afterConquest245(gameState,p,old,logs);}else failedAttack224.push([p.id,"攻撃失敗"]);logs.push(`${o.clan}の援軍が${p.name}を攻撃：${held?"撃退":`${requester}が占領`}。`);}
     gameState.aidOrders=[];
     if (canDiplomacy("北条家") && /越相同盟|北条[^。；;\n]*(?:婚姻|縁組|政略結婚|結婚|同盟)|(?:婚姻|縁組|政略結婚|結婚)[^。；;\n]*北条/.test(combinedText)) {
       if (gameState.playerClan !== "北条家") {
@@ -2553,10 +2583,9 @@
     return logs;
   }
 
-  const GOODWILL_COST=[0,20,50,100,200];
-  function goodwillCost208(st,a,i){updateSmallClanBonus(st);return GOODWILL_COST[i]*(a===st.playerClan&&st.goodwillDiscount209?0.25:1);}
-  const GOODWILL_GAIN=[[1,3,10],[2,5,15],[4,8,20],[6,12,30],[10,20,40]];
-  function goodwillGain(st,a,b,i){return GOODWILL_GAIN[i][Math.max(0,["敵対的","中立","友好的"].indexOf(attitude(st,b,a)))];}
+  const GOODWILL_COST=150;
+  function goodwillCost208(st,a,i){return a===st.playerClan&&causeActive245(st,"室町幕府再興")?0:GOODWILL_COST;}
+  function goodwillGain(st,a,b,i){const mood=attitude(st,b,a);return mood==="友好的"?15:mood==="中立"?5:1;}
   function attitude(st,a,b){return st.attitudes?.[a]?.[b] || ({敵対:"敵対的",友好的:"友好的",同盟:"友好的",婚姻:"友好的",従属:"友好的"}[st.relations[a]?.[b]]||"中立");}
   function goodwill(st,a,b){return st.goodwill?.[a]?.[b] ?? 0;}
   function setGoodwill(st,a,b,n){((st.goodwill ||= {})[a] ||= {})[b]=Math.min(100,n);}
@@ -2568,15 +2597,83 @@
     const idx=st.year>=1615?4:st.year>=1600?3:st.year>=1582?2:1;
     return {name:(t||f)?.[0]||"",amount:(st.mori183?alt[p.name]:undefined)??(t?t[idx]:f?f[1]:0)};
   }
-  function baseIncome(st,c){const full=Object.values(st.provinces).filter(p=>p.owner===c).reduce((n,p)=>n+specialIncome195(st,p).amount,0)+Object.values(st.provinces).filter(p=>p.owner===c).reduce((n,p)=>n+(p.commerce194||0),0)+smallClanFactor(st,c)*(Math.max(40,Math.round((armyKoku(st,c)-Object.values(st.provinces).filter(p=>p.owner===c).reduce((n,p)=>n+(p.developmentGain||0),0))/3600))+Object.values(st.provinces).filter(p=>p.owner===c).reduce((n,p)=>n+(p.developmentGain||0)/1000,0));return c===st.playerClan?full:Math.floor(full/((st.initialKoku233?.[c]||0)>1000000?4:2));}
-  function goodwillBudget(st){const net={},active=[];for(const [a,targets] of Object.entries(st.goodwillPlans||{})){if(!alive(st,a))continue;let budget=baseIncome(st,a)+(a===st.playerClan?Math.max(0,Number(st.gold)||0):0);for(const [b,i] of Object.entries(targets)){if(!alive(st,b)||fellowVassals(st,a,b)||(st.overlords?.[a]&&st.overlords[a]!==b)||(st.overlords?.[b]&&st.overlords[b]!==a)||goodwill(st,a,b)>=100)continue;const cost=goodwillCost208(st,a,i);if(cost>budget)continue;budget-=cost;net[a]=(net[a]||0)-cost;net[b]=(net[b]||0)+cost;active.push([a,b,i]);}}return {net,active};}
+  function normalIncome246(st,c){const full=Object.values(st.provinces).filter(p=>p.owner===c).reduce((n,p)=>n+specialIncome195(st,p).amount,0)+Object.values(st.provinces).filter(p=>p.owner===c).reduce((n,p)=>n+(p.commerce194||0),0)+smallClanFactor(st,c)*(Math.max(40,Math.round((armyKoku(st,c)-Object.values(st.provinces).filter(p=>p.owner===c).reduce((n,p)=>n+(p.developmentGain||0),0))/3600))+Object.values(st.provinces).filter(p=>p.owner===c).reduce((n,p)=>n+(p.developmentGain||0)/1000,0));return c===st.playerClan?full:Math.floor(full/((st.initialKoku233?.[c]||0)>1000000?4:2));}
+  function baseIncome(st,c){return normalIncome246(st,c)+(c===st.playerClan?causeIncome245(st):0);}
+  function goodwillBudget(st){
+    const net={},active=[], budgets={};
+    for(const a of new Set([...Object.keys(st.goodwillPlans||{}),st.playerClan])){
+      if(!alive(st,a))continue;
+      let budget=baseIncome(st,a)+(a===st.playerClan?Math.max(0,Number(st.gold)||0):0);
+      for(const [b,i] of Object.entries(st.goodwillPlans?.[a]||{})){
+        if(!alive(st,b)||!canGoodwill204(st,a,b)||goodwill(st,a,b)>=100)continue;
+        const cost=goodwillCost208(st,a,i);if(cost>budget)continue;
+        budget-=cost;net[a]=(net[a]||0)-cost;net[b]=(net[b]||0)+cost;active.push([a,b,i]);
+      }
+      budgets[a]=budget;
+    }
+    const court=courtDue248(st),me=st.playerClan;
+    const courtPaid=!!court&&court.due<=(budgets[me]||0);
+    if(courtPaid)net[me]=(net[me]||0)-court.due;
+    return {net,active,court,courtPaid};
+  }
   function monthlyIncome(st,c){return baseIncome(st,c)+(goodwillBudget(st).net[c]||0);}
-  function progressGoodwill(st,logs){const {net,active}=goodwillBudget(st);for(const [b,i] of Object.entries(st.goodwillPlans?.[st.playerClan]||{})){if(alive(st,b)&&canGoodwill204(st,st.playerClan,b)&&goodwill(st,st.playerClan,b)<100&&!active.some(([a,t])=>a===st.playerClan&&t===b))logs.push(`${b}への親善は資金不足のため今月停止しました。`);}for(const [a,b,i] of active){const n=Math.min(100,goodwill(st,a,b)+goodwillGain(st,a,b,i));setGoodwill(st,a,b,n);if(n>=100)delete st.goodwillPlans[a][b];if(a===st.playerClan||b===st.playerClan)logs.push(`${a}→${b} 親善値 ${n}/100`);}return net;}
-  function canGoodwill204(st,a,b){return a!==b&&!fellowVassals(st,a,b)&&(!st.overlords?.[a]||st.overlords[a]===b)&&(!st.overlords?.[b]||st.overlords[b]===a);}
-  function openGoodwill(target){const st=gameState,a=st.playerClan;if(!canGoodwill204(st,a,target))return;const d=document.createElement("dialog");d.innerHTML=`<h2>${target}への親善</h2><p>外交態度：${attitude(st,target,a)}　親善値：${goodwill(st,a,target)}/100</p><p>親善値は翌月に加算されます。月収と所持金から費用を支払います。</p><p>現在：${st.goodwillPlans?.[a]?.[target]==null?"停止中":goodwillCost208(st,a,st.goodwillPlans[a][target])+"貫/月"}</p>`;for(const [i] of GOODWILL_COST.entries()){const cost=goodwillCost208(st,a,i);const b=document.createElement("button");b.textContent=(cost?cost+"貫/月":"無料")+`（親善値 +${goodwillGain(st,a,target,i)}/月）`;b.onclick=()=>{pushUndo();((st.goodwillPlans ||= {})[a] ||= {})[target]=i;d.close();syncAllUI();};d.append(b);}const b=document.createElement("button");b.textContent="停止";b.onclick=()=>{if(st.goodwillPlans?.[a])delete st.goodwillPlans[a][target];d.close();syncAllUI();};d.append(b);const close=document.createElement("button");close.textContent="閉じる";close.onclick=()=>d.close();d.append(close);d.addEventListener("close",()=>d.remove());document.body.append(d);d.showModal();}
+  function monthlyIncomeLabel247(st){
+    const c=st.playerClan, total=monthlyIncome(st,c);
+    if(causeActive245(st,"日本の副王")){
+      const regular=total-prestigeFor(st,c);
+      const fmt=n=>Number(n).toLocaleString("ja-JP",{useGrouping:false,maximumFractionDigits:3});
+      return `月収: ${fmt(total)}(${fmt(regular)})貫`;
+    }
+    return `月収: ${total.toLocaleString()}貫`;
+  }
+  function settlePlayerIncome246(st,goodwillNet,logs){
+    const c=st.playerClan, normal=normalIncome246(st,c), bonus=causeIncome245(st), dip=goodwillNet[c]||0;
+    const total=normal+bonus+dip;
+    st.gold+=total;
+    if(causeActive245(st,"日本の副王")){
+      const fmt=n=>Number(n).toLocaleString("ja-JP");
+      logs.push(`【日本の副王】通常収入 ${fmt(normal)}貫 ＋ 威信収入 ${fmt(bonus)}貫${dip?` ＋ 外交収支 (${dip>=0?"+":""}${fmt(dip)}貫)`:""} ＝ 入金 ${fmt(total)}貫。`);
+      if(normal+bonus>10000){
+        const q=st.cause245;
+        if(!q.ended.includes("日本の副王"))q.ended.push("日本の副王");
+        q.active=q.unified?"national":"region";
+        logs.push("【大義名分】通常収入と威信収入の合計が1万貫を超えたため、今月分を受領して日本の副王終了。");
+      }
+    }
+    return total;
+  }
+  function progressGoodwill(st,logs){
+    const {net,active,court,courtPaid}=goodwillBudget(st),me=st.playerClan;
+    for(const [b,i] of Object.entries(st.goodwillPlans?.[me]||{}))if(alive(st,b)&&canGoodwill204(st,me,b)&&goodwill(st,me,b)<100&&!active.some(([a,t])=>a===me&&t===b))logs.push(`${b}への親善は資金不足のため今月見送り。`);
+    for(const [a,b,i] of active){
+      const n=Math.min(100,goodwill(st,a,b)+goodwillGain(st,a,b,i));setGoodwill(st,a,b,n);
+      // At 100 keep the manually authorized plan on standby (no spending); it resumes after consumption.
+      if(a===me||b===me)logs.push(`${a}→${b} 親善値 ${n}/100（${goodwillCost208(st,a,i)}貫）`);
+    }
+    if(court){
+      if(courtPaid){const p=st.court248;p.paid++;p.spent+=court.due;logs.push(`【朝廷】${court.due}貫を納付、親善値 ${p.paid*10}/100（${p.target}）。`);if(p.paid===10){p.active=false;logs.push(`【朝廷】${p.target}の全額納付が完了。自領の朝廷から官位を取得できます。`);}}
+      else logs.push("【朝廷】資金不足のため今月の納付を見送りました。");
+    }
+    return net;
+  }
+  function canGoodwill204(st,a,b){
+    if(a===b||!alive(st,b))return false;
+    if(a===st.playerClan&&b==="足利家")return true; // institutional promotion, not third-party alliance
+    return !fellowVassals(st,a,b)&&(!st.overlords?.[a]||st.overlords[a]===b)&&(!st.overlords?.[b]||st.overlords[b]===a);
+  }
+  function openGoodwill(target){
+    const st=gameState,a=st.playerClan;if(!canGoodwill204(st,a,target))return;
+    const d=document.createElement("dialog");
+    const active=st.goodwillPlans?.[a]?.[target]!=null;
+    const cost=goodwillCost208(st,a,1),gain=goodwillGain(st,a,target,1);
+    d.innerHTML=`<h2>${target==="足利家"?"幕府（足利家）":target}への親善</h2><p>外交態度：${attitude(st,target,a)}　親善値：${goodwill(st,a,target)}/100</p><p>${cost}貫/月、親善値＋${gain}/月。100到達中は支出なし。</p><p>現在：${active?(goodwill(st,a,target)>=100?"上限到達・待機中":"実施中"):"停止中"}</p>`;
+    const b=document.createElement("button");b.textContent=active?"停止":"開始（"+cost+"貫/月）";b.onclick=()=>{pushUndo();if(active)delete st.goodwillPlans[a][target];else ((st.goodwillPlans ||= {})[a] ||= {})[target]=1;d.close();syncAllUI();};d.append(b);
+    const close=document.createElement("button");close.textContent="閉じる";close.onclick=()=>d.close();d.append(close);d.addEventListener("close",()=>d.remove());document.body.append(d);d.showModal();
+  }
   function treatyKey(a,b){return [a,b].sort().join("|");}
   function monthIndex(st){return st.year*12+st.month;}
   function setRelation(st,a,b,rel){
+    const previous=st.relations[a]?.[b];
     if(["同盟","婚姻","停戦"].includes(rel)&&(st.overlords?.[a]||st.overlords?.[b]))return;
     if(["敵対","中立","友好的","同盟","婚姻","従属"].includes(rel)){const v=({敵対:"敵対的",中立:"中立",友好的:"友好的",同盟:"友好的",婚姻:"友好的",従属:"友好的"})[rel];((st.attitudes ||= {})[a] ||= {})[b]=v;((st.attitudes ||= {})[b] ||= {})[a]=v;}
     (st.relations[a] ||= {})[b]=rel; (st.relations[b] ||= {})[a]=rel;
@@ -2584,6 +2681,8 @@
     delete ends[key];
     if(rel!=="従属"){for(const [c,l] of [[a,b],[b,a]])if(st.overlords?.[c]===l){delete st.overlords[c];if(st.vassalSince)delete st.vassalSince[c];}}
     if(rel==="同盟" || rel==="停戦") ends[key]=monthIndex(st)+(rel==="同盟"?(key===treatyKey("浅井家","朝倉家")?120:[treatyKey("毛利家","河野家"),treatyKey("鈴木家","本願寺家")].includes(key)?24:12):6);
+    if(rel==="婚姻"){(st.marriedSince245 ||= {})[treatyKey(a,b)]??=monthIndex(st);}
+    else delete st.marriedSince245?.[treatyKey(a,b)];
     if(["同盟","停戦","婚姻"].includes(rel) && st.declaredWar){delete st.declaredWar[`${a}->${b}`];delete st.declaredWar[`${b}->${a}`];}
   }
   function setMutualRelation(a,b,rel){setRelation(gameState,a,b,rel);}
@@ -2666,47 +2765,28 @@
     releaseOutgrownVassals(st,logs);
   }
   function runOtherAiActions(aiLogs,choice) {
-    const owners = [...new Set(Object.values(gameState.provinces).map(p => p.owner))];
-    const candidates = owners.filter(o => o !== gameState.playerClan && o !== "本願寺家");
-    if (candidates.length === 0) return;
-
-    const validChoice=choice && candidates.includes(choice.actor) && ["同盟","侵攻","待機"].includes(choice.action);
-    const actor = validChoice?choice.actor:candidates[(gameState.year * 7 + gameState.month) % candidates.length];
-    const actorProvs = Object.values(gameState.provinces).filter(p => p.owner === actor);
-    if (actorProvs.length === 0) return;
-    const me=gameState.playerClan;if(!fellowVassals(gameState,actor,me)&&clansAdjacent(gameState,actor,me)&&goodwill(gameState,actor,me)<100){const plans=((gameState.goodwillPlans ||= {})[actor] ||= {});if(plans[me]==null)plans[me]=attitude(gameState,actor,me)==="敵対的"?Math.max(0,GOODWILL_COST.findLastIndex(c=>c<=baseIncome(gameState,actor)/2)):0;}
-
-
-    const roll = validChoice?({"同盟":2,"侵攻":5,"待機":9}[choice.action]):(gameState.year * 11 + gameState.month * 3) % 10;
-    if (roll < 4) {
-      const partner = [...candidates].sort((a,b)=>Number(b===choice?.target)-Number(a===choice?.target)).find(c => (!validChoice || c===choice.target) && c !== actor && !isVassal(actor) && !isVassal(c) && Object.values(gameState.provinces).some(p => p.owner === c && isAdjacentToClan(p.id, actor)) && gameState.relations[actor]?.[c] === "中立");
-      if (partner) {
-        if(goodwill(gameState,actor,partner)<60){((gameState.goodwillPlans ||= {})[actor] ||= {})[partner]=0;return;}
-        timedAlliance(gameState,actor,partner,12);
-        setGoodwill(gameState,actor,partner,goodwill(gameState,actor,partner)-60);
-        aiLogs.push(`${actor}が${partner}へ使者を送り、同盟の盟約を結んだ。`);
+    const st=gameState,me=st.playerClan;
+    if(!st.altRoute233&&!st.fiction179&&!st.mori183&&!st.josui193&&!(st.disabledHistorical||[]).length&&!(st.skippedHistorical||[]).includes("ev_yamazaki94"))return;
+    const owners=[...new Set(Object.values(st.provinces).map(p=>p.owner))].filter(c=>c!==me);
+    // Keep one attack per active NPC, rotate the starting actor each month.
+    const offset=monthIndex(st)%Math.max(1,owners.length);
+    const actors=[...owners.slice(offset),...owners.slice(0,offset)];
+    let acted=0;
+    for(const actor of actors){
+      if(!alive(st,actor)||!armyGet(st,actor)||acted>=3)continue;
+      const candidates=Object.values(st.provinces).filter(p=>p.owner!==actor&&!protectedRelation(actor,p.owner)&&canReachAttack(p.id,actor)&&(p.owner!==me||armyKoku(st,actor)>=armyKoku(st,me)));
+      const other=candidates.filter(p=>p.owner!==me);const ranked=(other.length?other:candidates).map(p=>({p,chance:attackWinChance(p,actor)})).sort((a,b)=>b.chance-a.chance);
+      const p=ranked[0]?.p;if(!p)continue;acted++;
+      const defender=p.owner;
+      if(!hostileOrWar(actor,defender)){
+        setRelation(st,actor,defender,"敵対");st.declaredWar[`${actor}->${defender}`]=true;
+        if(defender===me){(st.letterContacts ||= []).push(actor);(st.chats[actor] ||= []).push({sender:getDaimyoProfile(actor).leader,isMe:false,text:"貴家に宣戦を布告する。次なる戦に備えられよ。"});}
+        aiLogs.push(`${actor}は${defender}へ宣戦布告した。`);continue;
       }
-    } else if (roll < 8) {
-      // 隣接する他勢力領のみを侵攻対象とする
-      const adjEnemy = Object.values(gameState.provinces).sort((a,b)=>Number(b.owner===choice?.target)-Number(a.owner===choice?.target)).find(
-        p => (!validChoice || p.owner===choice.target) && p.owner !== actor && !protectedRelation(actor,p.owner) && !isVassal(actor) && p.owner !== "本願寺家" && canReachAttack(p.id, actor)
-      );
-      if (adjEnemy) {
-        const defender = adjEnemy.owner;
-        const warKey = `${actor}->${defender}`;
-        const declared = Boolean(gameState.declaredWar[warKey]);
-        if(!declared){
-          setRelation(gameState,actor,defender,"敵対");gameState.declaredWar[warKey]=true;
-          if(defender===gameState.playerClan){(gameState.letterContacts ||= []).push(actor);(gameState.chats[actor] ||= []).push({sender:getDaimyoProfile(actor).leader,isMe:false,text:"貴家に宣戦を布告する。次なる戦に備えられよ。"});}
-          aiLogs.push(`${actor}は${defender}へ宣戦の書簡を送った。`);return;
-        }
-        aiLogs.push(`${actor}は${defender}領の${adjEnemy.name}へ出兵した。`);
-        {
-          const held=defenseHolds(adjEnemy,actor);battleLoss(adjEnemy,actor,held,aiLogs);if(held){aiLogs.push(`${actor}の${adjEnemy.name}侵攻は防衛軍に撃退された。`);return;}
-          adjEnemy.owner = actor;
-          aiLogs.push(`合戦の末、${adjEnemy.name}は${actor}の支配下に入った。`);
-        }
-      }
+      const held=defenseHolds(p,actor);battleLoss(p,actor,held,aiLogs);
+      if(held){aiLogs.push(`${actor}の${p.name}侵攻は撃退された。`);if(defender===me&&p.name==="豊後"&&causeActive245(st,"九州探題の威"))aiLogs.push("九州探題の威：翌月の反撃成功率＋40ポイント。");}
+      else{p.owner=actor;aiLogs.push(`${actor}が${p.name}を占領した。`);if(defender===me&&p.name==="豊後")st.otomoCounter245={};}
+      normalizeTitles245(st);
     }
   }
 
@@ -2727,7 +2807,7 @@
     aiStatus("AI思考中…");
     try{const r=await fetch("/api/local-ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt}),signal:AbortSignal.timeout(180000)});if(!r.ok)throw Error(r.status);const j=await r.json();if(!j.response?.trim())throw Error("empty");aiStatus("接続済");return j.response.trim();}catch(e){aiStatus("接続失敗・従来方式");return null;}
   }
-  function setBusy(v){aiBusy=v;for(const id of ["advance-turn-top-btn","open-clan-modal-btn","confirm-start-clan-btn","send-action-btn","fix-action-btn","send-chat-btn","chat-msg-input","next-log-btn"]){const el=document.getElementById(id);if(el)el.disabled=v||(["send-chat-btn","chat-msg-input"].includes(id)&&!canDiplomacy(activeChatTarget));}}
+  function setBusy(v){aiBusy=v;for(const id of ["advance-turn-top-btn","cause245-btn","open-clan-modal-btn","confirm-start-clan-btn","send-action-btn","fix-action-btn","send-chat-btn","chat-msg-input","next-log-btn"]){const el=document.getElementById(id);if(el)el.disabled=v||(["send-chat-btn","chat-msg-input"].includes(id)&&!canDiplomacy(activeChatTarget));}if(!v&&gameState&&!choosingClan)renderRightPanel();}
   function advisorSnapshot() {
     const own = Object.values(gameState.provinces).filter(p=>p.owner===gameState.playerClan);
     return {names:own.map(p=>p.name), koku:own.reduce((a,p)=>a+p.kokudaka,0), gold:gameState.gold,  troops:totalArmy(gameState,gameState.playerClan), castle:own.reduce((a,p)=>a+p.castle,0), relations:{...gameState.relations[gameState.playerClan]}, title:{...titles(gameState.playerClan)}};
@@ -2797,7 +2877,7 @@
   async function advanceTurn(customTextIfAny) {
     if(aiBusy||gameState.endingKind||document.getElementById("ending-dialog"))return; setBusy(true);
     try {
-    failedAttack224=null;
+    failedAttack224=[];
     let before = gameState.advisorBaseline || advisorSnapshot();
     let actionLogs = [];
     pushUndo();
@@ -2816,6 +2896,7 @@
     gameState.eraLabel = formatYearMonth(gameState.year, gameState.month);
 
     const paragraphs = expireTreaties(gameState);
+    tickCause245(gameState,paragraphs);
     returnAid(gameState,paragraphs);
     for(const [c,l] of Object.entries(gameState.overlords)){const dates=gameState.vassalSince ||= {};if(dates[c]?.lord!==l)dates[c]={lord:l,since:monthIndex(gameState)};}
 
@@ -2876,7 +2957,7 @@
     const aiLogs = [];
     let choice=null;
     if(localAI){const raw=await askLocal("戦国ゲームのNPC戦略を決めよ。現状="+aiContext()+"。プレイヤー以外の実在勢力を一つ選び、行動を同盟・侵攻・待機から選択。相手は隣接勢力とし、侵攻は盟約相手を除く。targetに相手の正式勢力名を指定。JSONのみ: {\"actor\":\"勢力名\",\"action\":\"同盟\",\"target\":\"相手勢力名\"}。領土や数値は変更しない。");try{choice=JSON.parse(raw?.replace(/^```(?:json)?\s*|\s*```$/g,"")||"null");}catch(e){}}
-    if(!gameState.endingKind&&!gameState.osaka179&&!gameState.mori183&&monthIndex(gameState)-(gameState.camps163?1600*12+6:scenario[0]*12+scenario[1])>3)runOtherAiActions(aiLogs,choice);
+    if(!gameState.endingKind)runOtherAiActions(aiLogs,choice);
     releaseOutgrownVassals(gameState,aiLogs);
     if (aiLogs.length > 0) {
       paragraphs.push(`【諸国の動向】\n${aiLogs.join("\n")}`);
@@ -2884,9 +2965,11 @@
 
     const owned = Object.values(gameState.provinces).filter(p => p.owner === gameState.playerClan);
     const totalKoku = owned.reduce((s, p) => s + p.kokudaka, 0);
+    normalizeTitles245(gameState);updateCause245(gameState,paragraphs);ensureGoodwill245(gameState);
     const goodwillNet=progressGoodwill(gameState,paragraphs);
-    gameState.gold += baseIncome(gameState,gameState.playerClan)+(goodwillNet[gameState.playerClan]||0);
+    settlePlayerIncome246(gameState,goodwillNet,paragraphs);
     
+    updateCause245(gameState,paragraphs);
     npcDomestic212(gameState,goodwillNet,paragraphs);
     recoverArmies(gameState);
     if(gameState.playerClan==="武田家"&&gameState.year===1575&&gameState.month===5&&gameState.triggeredEvents.includes("ev_nagashino_1575")){gameState.gold=0;}
@@ -2908,7 +2991,7 @@
     (gameState.chats[advisor] ||= []).push({sender:advisor,isMe:false,text:`${gameState.year}年${gameState.month}月のご報告です。\n${paragraphs.join("\n\n")}`});
     storyEntryIndex = gameState.stories.length - 1;
     syncAllUI();
-    if(failedAttack224){showFailedAttack224(failedAttack224);failedAttack224=null;}
+    for(const [id,label] of failedAttack224)showFailedAttack224(id,label);failedAttack224=[];
     } finally {setBusy(false);}
   }
 
@@ -2919,14 +3002,19 @@
   function isVassal(clan) { return Boolean(gameState.overlords?.[clan]); }
   function availableLetterClans() {
     const player = gameState.playerClan;
-    return [...new Set(["朝廷", getDaimyoProfile(player).advisor, ...Object.values(gameState.provinces).filter(p => p.owner !== player).map(p => p.owner)])];
+    return [...new Set([getDaimyoProfile(player).advisor, ...Object.values(gameState.provinces).filter(p => p.owner !== player).map(p => p.owner)])];
   }
   function letterClans() {
     const player = gameState.playerClan;
     const contacts = gameState.letterContacts || [];
-    return availableLetterClans().filter(c => c === "朝廷" || c === getDaimyoProfile(player).advisor || c === "足利家" || contacts.includes(c) || Object.values(gameState.provinces).some(p => p.owner === c && isAdjacentToClan(p.id, player)));
+    return availableLetterClans().filter(c => c === getDaimyoProfile(player).advisor || c === "足利家" || contacts.includes(c) || (causeActive245(gameState,"婚姻外交")&&alive(gameState,c)&&dominantRegion245(gameState,c)==="東北") || Object.values(gameState.provinces).some(p => p.owner === c && adjacentVassals245(gameState,player,c)));
   }
-  function canDiplomacy(clan) { return !fellowVassals(gameState,gameState.playerClan,clan) && availableLetterClans().includes(clan) && (clan === getDaimyoProfile(gameState.playerClan).advisor || (gameState.overlords[gameState.playerClan]===clan || (!isVassal(gameState.playerClan) && (!isVassal(clan) || gameState.overlords[clan]===gameState.playerClan)))); }
+  function canPoliticalDiplomacy248(st,clan){
+    return !fellowVassals(st,st.playerClan,clan)&&availableLetterClans().includes(clan)&&(clan===getDaimyoProfile(st.playerClan).advisor||st.overlords[st.playerClan]===clan||(!isVassal(st.playerClan)&&(!isVassal(clan)||st.overlords[clan]===st.playerClan)));
+  }
+  function canDiplomacy(clan){
+    return (clan==="足利家"&&clan!==gameState.playerClan&&alive(gameState,clan))||canPoliticalDiplomacy248(gameState,clan);
+  }
   function openLetterWithClan(clanName) {
     if (!availableLetterClans().includes(clanName)) return;
     const contacts = gameState.letterContacts ||= [];
@@ -2957,8 +3045,13 @@
     return Object.entries(st.relations[clan]||{}).some(([other,rel])=>alive(st,other)&&["同盟","婚姻"].includes(rel));
   }
   function generateDaimyoReply(targetClan, userMsg) {
+    if(targetClan==="朝廷")return "官位は自領の朝廷から取得してください。";
+    if(targetClan==="足利家"&&/役職|任命|副将軍|管領|探題|守護|外様衆|相伴衆|奉公衆|御供衆/.test(userMsg))return purchasePost248(gameState);
+    if(/献金|贈金|寄進/.test(userMsg)&&!institution(targetClan))return donate248(gameState,targetClan);
+    if(targetClan==="足利家"&&!canPoliticalDiplomacy248(gameState,targetClan))return "幕府には官位ではなく役職任命の申請ができます。主従関係中の通常外交はできません。";
+
+    const special245=dateDiplomacy245(gameState,targetClan,userMsg);if(special245!==null)return special245;
     if(!institution(targetClan)&&/婚姻|縁組|政略結婚|降伏|開城|軍門/.test(userMsg))return "婚姻締結・降伏要求は廃止されました。";
-    if(targetClan==="足利家" && /役職|任命|副将軍|管領|探題|守護|外様衆|相伴衆|奉公衆|御供衆/.test(userMsg)){const me=gameState.playerClan;if(goodwill(gameState,me,targetClan)<100)return "親善値100が必要です。";const t=gameState.titles[me] ||= {rank:"なし",post:"なし"};const order=PROMOTION_POSTS;const next=order.find(x=>(POST_PRESTIGE[x]||0)>(POST_PRESTIGE[t.post]||0)&&(x==="守護"||!Object.entries(gameState.titles).some(([c,v])=>c!==me&&alive(gameState,c)&&v.post===x)));if(!next)return "授与できる役職がありません。";t.post=next;setGoodwill(gameState,me,targetClan,0);return `${next}に任命いたします。`;}
     if(!institution(targetClan) && (/^臣従[。！!\s]*$/.test(userMsg.trim()) || /臣従(?:したい|します|いたします|させて|を願)/.test(userMsg))){
       const st=gameState, me=st.playerClan;
       if(hasLivingVassals211(st,me))return "自家が臣従勢力を抱えているため臣従できません。";
@@ -2972,7 +3065,6 @@
     if(targetClan==="足利家" && /従属|臣従|傘下|家臣|降伏|開城|軍門/.test(userMsg))return "足利家には従属・降伏を要求できません。";
     if(targetClan==="幕府"){if(!shogunAlive())return "幕府が存続しておりません。";return generateDaimyoReply("足利家","役職任命");}
     if (institution(targetClan)) return titleReply(targetClan,userMsg.trim());
-    if (targetClan === "足利家" && (/役職|任命|献金|寄進|副将軍|管領|探題|守護|外様衆|相伴衆|奉公衆|御供衆/.test(userMsg) || (gameState.titleOffers["幕府"] && /承諾|了承|支払|払う|貫/.test(userMsg)))) return "幕府の役職は親善値100で申請してください。";
     const prof = getDaimyoProfile(targetClan);
     const player = gameState.playerClan;
     const msg = userMsg.trim();
@@ -3029,6 +3121,7 @@
       return `同盟の儀、承知した。互いに信義を守ろうぞ。`;
     }
     if (/従属|臣従|傘下|家臣/.test(msg)) {
+      if(!adjacentVassals245(gameState,player,targetClan))return "自領または臣従領に隣接していないため従属要求できません。";
       if (Math.random() < vassalChance(player,targetClan)) {
         setMutualRelation(player, targetClan, "従属");
         vassal(gameState,targetClan,player);
@@ -3082,7 +3175,7 @@
       const hostile = neighbors.filter(c=>relationLabel(c)==="敵対的");
       const income = monthlyIncome(gameState,gameState.playerClan);
       if (/史実|事件|情勢|物語|報告/.test(trimmed)) replyText = gameState.stories.at(-1).body;
-      else if (/金|財政|収入|献金|官位|役職/.test(trimmed)) replyText = `軍資金は${gameState.gold}貫、月収は${income}貫にございます。官位は朝廷、役職は足利家（幕府）へご相談を。`;
+      else if (/金|財政|収入|献金|官位|役職/.test(trimmed)) replyText = `軍資金は${gameState.gold}貫、月収は${income}貫にございます。官位は自領の朝廷、役職は足利家（幕府）の書簡へ。`;
       else if (/外交|同盟|婚姻|停戦/.test(trimmed)) replyText = `書簡を送れる大名は${neighbors.join("、")||"おりませぬ"}。敵対勢力は${hostile.join("、")||"ございませぬ"}。関係を確認し、交渉なされませ。`;
       else if (/軍|戦|攻|兵|侵攻/.test(trimmed)) replyText = `兵力は${troopLabel(gameState)}、領国は${owned.map(p=>p.name).join("、")}。敵対勢力は${hostile.join("、")||"なし"}。出兵前に兵力と外交関係をご確認くだされ。`;
       else if (/提案|助言|方針|次|どう/.test(trimmed)) replyText = advisorProposal();
@@ -3306,15 +3399,25 @@
     const st=gameState,me=st.playerClan,rel=effectiveRelation(st,me,target),out=[];
     if(aiBusy||!canDiplomacy(target)||!alive(st,target))return out;
     const add=(label,msg,action)=>out.push({label,msg,action});
+    if(target==="足利家"){
+      add("幕府への親善",null,()=>openGoodwill(target));
+      const next=nextPost248(st);
+      if(next&&goodwill(st,me,target)>=100&&st.gold>=next.price)add(`役職購入：${next.title}（${next.price.toLocaleString()}貫）`,"役職購入");
+    }
+    if(donationAllowed248(st,target)&&st.gold>=donationCost248(st,target))add(`献金（${donationCost248(st,target).toLocaleString()}貫）`,"献金");
+    if(!canPoliticalDiplomacy248(st,target))return out;
     if(canRequestAid(target)&&aidTargets(target).some(p=>aidSelectable(target,p)))add("援軍要請（親善40）",null,()=>{const p=Object.values(st.provinces).find(p=>p.owner===target);if(p){rightOpen=false;syncPanelVisibility();openAid(p.id,0,0);}});
     if(st.overlords[target]===me){const d=st.vassalSince?.[target];if(d?.lord===me&&monthIndex(st)-d.since>=12)add("領土編入","領土編入");return out;}
+
     if(st.overlords[me]||st.overlords[target])return out;
+    if(dateCanMarry245(st,target))add("婚姻締結（親善0）","婚姻締結");
+    if(dateCanAbsorb245(st,target))add("婚姻領土編入","婚姻領土編入");
     if(rel!=="婚姻"&&goodwill(st,me,target)>=60)add(rel==="同盟"?"同盟延長（親善60）":"同盟締結（親善60）","同盟");
     if(!["同盟","婚姻","味方"].includes(rel)){
-      if(target!=="足利家"&&submissionEligible(me,target)&&!hasLivingVassals211(st,target)&&!submissionTreatyBlock197(st,target))add("従属要求","従属要求");
+      if(target!=="足利家"&&adjacentVassals245(st,me,target)&&submissionEligible(me,target)&&!hasLivingVassals211(st,target)&&!submissionTreatyBlock197(st,target))add("従属要求","従属要求");
       if(submissionEligible(target,me)&&!hasLivingVassals211(st,me)&&!submissionTreatyBlock197(st,me))add("臣従申請","臣従したい");
     }
-    if(target==="足利家"&&goodwill(st,me,target)>=100&&PROMOTION_POSTS.some(x=>(POST_PRESTIGE[x]||0)>(POST_PRESTIGE[titles(me).post]||0)&&(x==="守護"||!Object.entries(st.titles).some(([c,v])=>c!==me&&alive(st,c)&&v.post===x))))add("幕府役職申請","役職任命");
+
     return out;
   }
 
@@ -3327,7 +3430,7 @@
     if (!activeChatTarget) {
       headerEl.innerHTML = `
         <div class="panel-header-title">✉️ 書簡</div>
-        <span style="font-size:11px; color:var(--ink-secondary); font-family:var(--font-sans);">相談役・隣接勢力・朝廷・幕府・追加先</span>
+        <span style="font-size:11px; color:var(--ink-secondary); font-family:var(--font-sans);">相談役・隣接勢力・幕府・追加先</span>
       `;
       const clans = letterClans();
       bodyEl.innerHTML = `<div class="letter-list" id="right-letter-list"></div>`;
@@ -3362,7 +3465,7 @@
           <button class="header-btn" id="back-to-letter-list-btn">←</button>
           <span>${escapeHtml(target === "足利家" ? "足利家（幕府）" : target)}</span>
         </div>
-        <span style="font-size:11px; color:var(--ink-secondary); font-family:var(--font-sans);">${escapeHtml(rel === "敵対" ? "敵対的" : rel)}</span>
+        <span style="font-size:11px; color:var(--ink-secondary); font-family:var(--font-sans);">${escapeHtml(rel === "敵対" ? "敵対的" : rel)}${target==="足利家"?`　親善値 ${goodwill(gameState,gameState.playerClan,target)}/100${nextPost248(gameState)?`　次：${nextPost248(gameState).title} ${nextPost248(gameState).price}貫`:""}`:""}</span>
       `;
 
       const thread = gameState.chats[target] || [];
@@ -3491,11 +3594,277 @@
     }
     return logs;
   }
+  // v245: persistent, mutually exclusive player causes.
+  const REGIONS245={
+    九州:"豊前 筑前 肥前 豊後 筑後 北肥後 南肥後 北日向 南日向 薩摩 大隅 種子島",
+    中国:"出雲 伯耆 因幡 石見 美作 備中 備前 西備後 東備後 安芸 周防 長門 但馬 西播磨 東播磨",
+    四国:"淡路 讃岐 伊予 阿波 東土佐 西土佐",
+    畿内:"北摂津 南摂津 河内 和泉 北紀伊 南紀伊 山城 丹波 丹後 北大和 南大和 北近江 南近江 伊賀",
+    北陸:"若狭 越前 能登 飛騨 東越中 西越中 加賀 越後 佐渡",
+    東海:"駿河 遠江 三河 尾張 美濃 北伊勢 南伊勢",
+    関東:"東上野 西上野 北上野 南上野 下野 北常陸 南常陸 武蔵 相模 伊豆 北下総 南下総 上総 安房",
+    甲信:"甲斐 北信濃 南信濃 松本 松代 上田",
+    東北:"陸奥 陸中 北陸前 南陸前 磐城 岩代 羽後 北羽前 南羽前 庄内"
+  };
+  const REGION_BY_PROV245=Object.fromEntries(Object.entries(REGIONS245).flatMap(([r,s])=>s.split(" ").map(n=>[n,r])));
+  const UNIQUE245={
+    伊達家:["婚姻外交","東北の中立・友好大名と親善0で婚姻。12か月経過後、相手の承諾・石高条件なしに領土編入。"],
+    北条家:["執権の系譜","自領の相模への敵の攻撃成功率を10%に固定。"],
+    武田家:["甲斐源氏の誇り","発動中、毎月攻撃成功率＋0.5ポイント（最大30）。他の大義名分に変更しても蓄積値を保存。"],
+    織田家:["天下布武","攻撃成功率＋20ポイント。"],
+    姉小路家:["官位上昇","月収＋1,000貫、従三位まで官位費用半額。従三位到達で10万貫を受け取り終了。"],
+    足利家:["室町幕府再興","親善費用無料、援軍再要請のクールダウンなし。"],
+    尼子家:["八カ国守護","出雲・隠岐（地図外）・伯耆・因幡・石見・安芸・備後・備中への攻撃成功率＋25ポイント。"],
+    朝倉家:["文治外交","援軍を伴う攻撃成功率＋20ポイント。"],
+    三好家:["日本の副王","毎月、通常収入に威信と同額の貫を加算。合計1万貫を超えた月の収入を受領後、終了。"],
+    長宗我部家:["一領具足","最大兵力・自然回復上限・購入上限を1万石あたり1,000人に。"],
+    大友家:["九州探題の威","豊後への敵攻撃成功率−30ポイント。防衛成功の翌月、その敵に反撃すると＋40ポイント。"],
+    島津家:["鬼島津","攻防とも敵側の戦闘損失を自軍の2倍に。"],
+    毛利家:["三本の矢","1か月に異なる2領国へ攻撃可能。攻撃失敗時の自軍損失は敵軍と同数。"]
+  };
+  function unique245(st){
+    if(["上杉家","長尾家"].includes(st.playerClan))return monthIndex(st)<=1562*12+8?["関白の威光","相模・伊豆を除く北条領への攻撃成功率100%。"]:["毘沙門天の導き","ランダムな隣接の非同盟・非婚姻勢力への攻撃成功率＋30ポイント。そこから1領国を占領するまで維持。"];
+    return UNIQUE245[st.playerClan]||null;
+  }
+  function adjacentVassals245(st,a,b){
+    const within=c=>c===a||st.overlords?.[c]===a;
+    return Object.values(st.provinces).some(p=>within(p.owner)&&(p.adj||[]).some(id=>st.provinces[id]?.owner===b));
+  }
+  function dominantRegion245(st,c){
+    if(c==="真田家"||c==="真田幸昌家")return "関東";
+    if(c==="武田家")return "甲信";
+    if(c==="上杉家"||c==="長尾家")return "北陸";
+    const sums={};
+    for(const p of Object.values(st.provinces))if(p.owner===c){const r=REGION_BY_PROV245[p.name];if(r)sums[r]=(sums[r]||0)+p.kokudaka;}
+    return Object.entries(sums).sort((a,b)=>b[1]-a[1])[0]?.[0]||"畿内";
+  }
+  function unified245(st,r){
+    const ps=Object.values(st.provinces).filter(p=>REGION_BY_PROV245[p.name]===r);
+    return ps.length>0&&ps.every(p=>p.owner===st.playerClan||st.overlords?.[p.owner]===st.playerClan);
+  }
+  function initCause245(st){
+    st.cause245={clan:st.playerClan,home:dominantRegion245(st,st.playerClan),active:"region",unified:false,reward:false,takeda:0,ended:[],target:null};
+    if(unified245(st,st.cause245.home)){st.cause245.unified=true;st.cause245.reward=true;st.cause245.active="national";}
+    const unique=unique245(st);if(unique)st.cause245.active=unique[0];
+  }
+  function causeActive245(st,name){return st.cause245?.active===name&&(unique245(st)?.[0]===name||name==="region"||name==="national");}
+  function normalizeTitles245(st){
+    const fallen=!alive(st,"足利家");for(const t of Object.values(st.titles||{})){if(t.rank==="正一位")t.rank="従一位";if(fallen)t.post="なし";}
+  }
+  function ensureGoodwill245(st){
+    // Preserve marriage dates; never start paid diplomacy automatically.
+    for(const [a,rs] of Object.entries(st.relations||{}))if(alive(st,a))for(const [b,r] of Object.entries(rs))if(alive(st,b)&&r==="婚姻")(st.marriedSince245 ||= {})[treatyKey(a,b)]??=monthIndex(st);
+  }
+  function chooseUesugiTarget245(st,force=false){
+    const state=st.cause245;if(!state)return;
+    const c=st.playerClan;
+    const options=[...new Set(Object.values(st.provinces).map(p=>p.owner))].filter(b=>b!==c&&adjacentVassals245(st,c,b)&&!["同盟","婚姻","従属","味方","停戦"].includes(effectiveRelation(st,c,b)));
+    if(force||!options.includes(state.target))state.target=options.length?options[Math.floor(Math.random()*options.length)]:null;
+  }
+  function causeIncome245(st){
+    return causeActive245(st,"官位上昇")?1000:causeActive245(st,"日本の副王")?prestigeFor(st,st.playerClan):0;
+  }
+  function updateCause245(st,logs=[]){
+    let q=st.cause245;
+    if(!q||q.clan!==st.playerClan){initCause245(st);q=st.cause245;}
+    const unique=unique245(st);
+    if(q.active==="関白の威光"&&unique?.[0]==="毘沙門天の導き")q.active=unique[0];
+    if(q.active!=="region"&&q.active!=="national"&&q.active!==unique?.[0])q.active=q.unified?"national":"region";
+    if(!q.unified&&unified245(st,q.home)){
+      q.unified=true;
+      if(q.active==="region"){if(!q.reward){st.gold+=100000;logs.push("【大義名分】"+q.home+"統一達成！軍資金10万貫を獲得。天下統一へ移行。");}q.active="national";}
+      else logs.push("【大義名分】"+q.home+"統一達成！天下統一を選択可能（固有大義名分中のため報酬なし）。");
+      q.reward=true;
+    }
+    if(causeActive245(st,"官位上昇")&&RANKS.indexOf(st.titles[st.playerClan]?.rank)>=RANKS.indexOf("従三位")){
+      q.ended.push("官位上昇");st.gold+=100000;q.active=q.unified?"national":"region";logs.push("【大義名分】従三位到達、軍資金10万貫を獲得。官位上昇終了。");
+    }
+    // 日本の副王は月次決算で実際に加算した後、合計1万貫超過を判定する。
+    if(causeActive245(st,"毘沙門天の導き"))chooseUesugiTarget245(st);
+  }
+  function tickCause245(st,logs){
+    updateCause245(st,logs);
+    if(causeActive245(st,"甲斐源氏の誇り"))st.cause245.takeda=Math.min(30,st.cause245.takeda+.5);
+  }
+  function causeChance245(st,p,a,base){
+    const me=st.playerClan, d=p.owner, q=st.cause245, r=REGION_BY_PROV245[p.name];
+    if(a===me){
+      if(causeActive245(st,"region")&&r===q.home)base+=.10;
+      if(causeActive245(st,"national"))base+=(r==="畿内"||unified245(st,"畿内"))?.20:.10;
+      if(causeActive245(st,"天下布武"))base+=.20;
+      if(causeActive245(st,"甲斐源氏の誇り"))base+=q.takeda/100;
+      if(causeActive245(st,"毘沙門天の導き")&&d===q.target)base+=.30;
+      if(causeActive245(st,"八カ国守護")&&["出雲","隠岐","伯耆","因幡","石見","安芸","西備後","東備後","備中"].includes(p.name))base+=.25;
+      if(causeActive245(st,"文治外交")&&(st.soloAid||aidOrders(p).some(o=>aidDispatchCount(o.clan,p)>0)))base+=.20;
+      if(causeActive245(st,"九州探題の威")&&st.otomoCounter245?.[d]===(monthIndex(st)+(aiBusy?0:1))&&findProvByName(st,"豊後")?.owner===me)base+=.40;
+      if(a==="武田家"&&d==="織田家"&&monthIndex(st)<= (st.takedaVictory245||0))base+=.30;
+      if(causeActive245(st,"関白の威光")&&d==="北条家"&&!["相模","伊豆"].includes(p.name))return 1;
+    }
+    if(d===me&&causeActive245(st,"九州探題の威")&&p.name==="豊後")base-=.30;
+    if(d===me&&causeActive245(st,"執権の系譜")&&p.name==="相模")return .10;
+    return Math.max(0,Math.min(1,base));
+  }
+  function afterConquest245(st,p,old,logs){
+    if(battleGekoku245){failedAttack224.push([p.id,"下剋上"]);logs.push("【下剋上】"+p.name+"を占領した。");}
+    if(causeActive245(st,"毘沙門天の導き")&&old===st.cause245.target)chooseUesugiTarget245(st,true);
+    normalizeTitles245(st);updateCause245(st,logs);
+  }
+  function dateCanMarry245(st,target){
+    const me=st.playerClan;
+    return causeActive245(st,"婚姻外交")&&target!==me&&alive(st,target)&&dominantRegion245(st,target)==="東北"&&!st.overlords?.[target]&&!st.overlords?.[me]&&!["敵対","婚姻","味方","従属"].includes(effectiveRelation(st,me,target))&&attitude(st,target,me)!=="敵対的"&&!hostileOrWar(me,target);
+  }
+  function dateCanAbsorb245(st,target){
+    const me=st.playerClan,since=st.marriedSince245?.[treatyKey(me,target)];
+    return causeActive245(st,"婚姻外交")&&target!==me&&alive(st,target)&&dominantRegion245(st,target)==="東北"&&st.relations[me]?.[target]==="婚姻"&&since!=null&&monthIndex(st)-since>=12;
+  }
+  function dateDiplomacy245(st,target,msg){
+    if(!causeActive245(st,"婚姻外交")||!/婚姻/.test(msg))return null;
+    const me=st.playerClan;
+    if(/編入|吸収|併合/.test(msg)){
+      if(!dateCanAbsorb245(st,target))return "東北の婚姻大名で、婚姻から12か月経過している場合のみ編入できます。";
+      for(const [v,l] of Object.entries(st.overlords||{}))if(l===target)setRelation(st,v,l,"中立");
+      absorb(st,target,me);
+      for(const c of Object.keys(st.relations[target]||{}))setRelation(st,target,c,"中立");
+      updateCause245(st);return target+"の全領土を編入しました。";
+    }
+    if(!dateCanMarry245(st,target))return "婚姻外交の条件を満たしていません。";
+    setRelation(st,me,target,"婚姻");return target+"と婚姻を締結しました（親善値消費なし）。";
+  }
+  function openCause245(){
+    if(choosingClan||aiBusy)return;
+    const st=gameState;updateCause245(st);const q=st.cause245;
+    const d=document.createElement("dialog");d.style.cssText="width:min(440px,90vw);max-height:85vh;overflow:auto;padding:18px;border:1px solid #806747;border-radius:8px";
+    function draw(){
+      d.replaceChildren();
+      const h=document.createElement("h2");h.textContent="大義名分";d.append(h);
+      const info=document.createElement("p");info.textContent="本拠地方："+q.home+"　"+(q.unified?"統一達成":"未統一");d.append(info);
+      if(st.playerClan==="三好家"&&!q.ended.includes("日本の副王")){
+        const n=normalIncome246(st,st.playerClan),v=prestigeFor(st,st.playerClan);
+        const breakdown=document.createElement("p");
+        breakdown.textContent=`日本の副王${causeActive245(st,"日本の副王")?"（発動中）":"（発動時）"}：通常収入 ${n.toLocaleString()}貫 ＋ 威信 ${v.toLocaleString()}貫 ＝ ${(n+v).toLocaleString()}貫/月（外交収支別）`;
+        d.append(breakdown);
+      }
+      const choices=[];
+      if(!q.unified)choices.push(["region",q.home+"統一","同地方への攻撃成功率＋10ポイント。達成時10万貫、天下統一に自動移行。"]);
+      if(q.unified)choices.push(["national","天下統一","畿内への攻撃＋20ポイント、その他＋10ポイント。畿内統一後はその他も＋20ポイント。"]);
+      const u=unique245(st);
+      if(u&&!q.ended.includes(u[0]))choices.push([u[0],...u]);
+      for(const [key,label,desc] of choices){
+        const b=document.createElement("button");b.style.cssText="display:block;text-align:left;width:100%;padding:10px;margin:8px 0;white-space:normal";
+        b.textContent=(q.active===key?"【発動中】":"")+label+" — "+desc+(key==="甲斐源氏の誇り"?"　現在＋"+q.takeda+"ポイント":key==="毘沙門天の導き"?"　対象："+(q.target||"未選択"):"");
+        b.disabled=q.active===key||(q.active==="三本の矢"&&queuedTargets245().size>1);
+        b.onclick=()=>{pushUndo();q.active=key;updateCause245(st);syncAllUI();draw();};d.append(b);
+      }
+      if(q.active==="三本の矢"&&queuedTargets245().size>1){const note=document.createElement("p");note.textContent="2領国への攻撃を計画済みのため、次月まで大義名分の変更はできません。";d.append(note);}
+      if(!q.unified){const missing=Object.values(st.provinces).filter(p=>REGION_BY_PROV245[p.name]===q.home&&p.owner!==st.playerClan&&st.overlords?.[p.owner]!==st.playerClan);const list=document.createElement("p");list.textContent="未統一："+missing.map(p=>p.name+"（"+p.owner+"）").join("、");d.append(list);}
+      const close=document.createElement("button");close.textContent="閉じる";close.onclick=()=>d.close();d.append(close);
+    }
+    d.addEventListener("close",()=>d.remove());document.body.append(d);draw();d.showModal();
+  }
+
+  // v248: court installment payments, shogunate offices and neutral-clan donations.
+  function currentRankIndex248(st){
+    const rank=st.titles[st.playerClan]?.rank||"なし";
+    const aliases={"従四位":"従四位下","従五位":"従五位下","正五位":"正五位下","正四位":"正四位下","従五位上":"従五位下","正五位上":"正五位下","正一位":"従一位"};
+    return Math.max(0,RANKS.indexOf(aliases[rank]||rank));
+  }
+  function nextCourt248(st){
+    if(st.playerClan==="足利家"||!alive(st,st.playerClan))return null;
+    const i=currentRankIndex248(st)+1,title=RANKS[i];if(!title)return null;
+    let price=1500*i;
+    if(causeActive245(st,"官位上昇")&&i<=RANKS.indexOf("従三位"))price=Math.ceil(price/2);
+    return {title,price};
+  }
+  function courtPlan248(st){
+    const p=st.court248;
+    if(!p||p.clan!==st.playerClan||st.playerClan==="足利家"||!alive(st,st.playerClan)||RANKS.indexOf(p.target)<=currentRankIndex248(st))return null;
+    return p;
+  }
+  function courtDue248(st){
+    const p=courtPlan248(st);if(!p||!p.active||p.paid>=10)return null;
+    // Divide the total fee exactly; the last payment balances any remainder.
+    const due=Math.ceil(p.price*(p.paid+1)/10)-p.spent;
+    return {due,target:p.target};
+  }
+  function beginCourt248(st){
+    const previous=courtPlan248(st);
+    if(previous){if(previous.paid>=10)return false;previous.active=true;return true;}
+    const next=nextCourt248(st);if(!next)return false;
+    st.court248={clan:st.playerClan,target:next.title,price:next.price,paid:0,spent:0,active:true};return true;
+  }
+  function claimCourt248(st){
+    const p=courtPlan248(st);if(!p||p.paid!==10||p.spent!==p.price)return false;
+    const t=st.titles[st.playerClan] ||= {rank:"なし",post:"なし"};t.rank=p.target;delete st.court248;updateCause245(st);return true;
+  }
+  function openCourt248(){
+    if(aiBusy||choosingClan)return;const st=gameState,d=document.createElement("dialog");
+    d.style.cssText="width:min(430px,90vw);max-height:85vh;overflow:auto;padding:18px;border:1px solid #806747;border-radius:8px";
+    function draw(){
+      d.replaceChildren();
+      const h=document.createElement("h2");h.textContent="朝廷";d.append(h);
+      const line=text=>{const p=document.createElement("p");p.textContent=text;d.append(p);};
+      const button=(text,fn)=>{const b=document.createElement("button");b.textContent=text;b.style.cssText="display:block;width:100%;margin:8px 0;padding:8px";b.onclick=fn;d.append(b);};
+      line("現在の官位："+titles(st.playerClan).rank+"　軍資金："+st.gold.toLocaleString()+"貫");
+      const plan=courtPlan248(st),next=plan?{title:plan.target,price:plan.price}:nextCourt248(st);
+      if(!next)line(st.playerClan==="足利家"?"足利家の官位は正二位に固定されます。":"従一位に到達しています。");
+      else{
+        const paid=plan?.paid||0,spent=plan?.spent||0;
+        const due=paid<10?Math.ceil(next.price*(paid+1)/10)-spent:0;
+        line("次の官位："+next.title+"　親善値："+(paid*10)+"/100");
+        line("必要資金："+next.price.toLocaleString()+"貫（10回払い）　納付済："+spent.toLocaleString()+"貫");
+        if(paid<10){
+          line("月額："+due.toLocaleString()+"貫（1回納付につき親善値＋10）　"+(plan?.active?"納付中":"停止中"));
+          button(plan?.active?"納付停止":"納付開始・再開",()=>{pushUndo();if(plan?.active)plan.active=false;else beginCourt248(st);syncAllUI();draw();});
+        }else button(next.title+"を取得（追加費用なし）",()=>{pushUndo();if(claimCourt248(st)){syncAllUI();draw();}});
+      }
+      button("閉じる",()=>d.close());
+    }
+    d.addEventListener("close",()=>d.remove());document.body.append(d);draw();d.showModal();
+  }
+  function nextPost248(st){
+    const me=st.playerClan;
+    if(me==="足利家"||!alive(st,"足利家")||!alive(st,me))return null;
+    const current=st.titles[me]?.post||"なし";
+    const next=PROMOTION_POSTS.find(x=>(POST_PRESTIGE[x]||0)>(POST_PRESTIGE[current]||0)&&(x==="守護"||!Object.entries(st.titles).some(([c,v])=>c!==me&&alive(st,c)&&v.post===x)));
+    if(!next)return null;
+    const nextIndex=POSTS.indexOf(next),curIndex=Math.max(0,POSTS.indexOf(current));
+    const price=900*nextIndex+600*Math.max(0,nextIndex-curIndex-1);
+    return {title:next,price};
+  }
+  function purchasePost248(st){
+    const me=st.playerClan,next=nextPost248(st);
+    if(!next)return "授与可能な幕府役職はありません。";
+    if(goodwill(st,me,"足利家")<100)return "親善値100が必要です。";
+    if(st.gold<next.price)return next.title+"の購入には"+next.price+"貫が必要です。軍資金が不足しています。";
+    st.gold-=next.price;((st.npcGold212 ||= {}))["足利家"]=(st.npcGold212["足利家"]||0)+next.price;
+    (st.titles[me] ||= {rank:"なし",post:"なし"}).post=next.title;
+    setGoodwill(st,me,"足利家",0);
+    return next.price+"貫を献金し、"+next.title+"に任命されました。親善値は0に戻りました。";
+  }
+  function donationCost248(st,target){
+    return Math.max(100,Math.ceil(armyKoku(st,target)/10000)*100);
+  }
+  function donationAllowed248(st,target){
+    const me=st.playerClan;
+    return target!==me&&alive(st,target)&&canDiplomacy(target)&&effectiveRelation(st,me,target)==="中立"&&attitude(st,target,me)==="中立"&&!hostileOrWar(me,target);
+  }
+  function donate248(st,target){
+    if(!donationAllowed248(st,target))return "中立の勢力にのみ献金できます。";
+    const me=st.playerClan,price=donationCost248(st,target);
+    if(st.gold<price)return "献金には"+price+"貫が必要です。軍資金が不足しています。";
+    st.gold-=price;
+    ((st.npcGold212 ||= {}))[target]=(st.npcGold212[target]||0)+price;
+    if(canPoliticalDiplomacy248(st,target))setRelation(st,me,target,"友好的");
+    else ((st.attitudes ||= {})[target] ||= {})[me]="友好的";
+    return target+"へ"+price+"貫を献金しました。外交態度が友好的になりました。";
+  }
+
   function syncAllUI() {
+    normalizeTitles245(gameState);ensureGoodwill245(gameState);if(!choosingClan){updateCause245(gameState);const q=gameState.cause245;document.getElementById("cause245-btn").title=q.active==="region"?q.home+"統一":q.active==="national"?"天下統一":q.active;}
     if(aidSelection)closeAidSelection();
     for(const c of Object.keys(gameState.overlords||{}))clearVassalDiplomacy199(gameState,c);
     if(gameState.live194)for(const c of new Set([...Object.keys(gameState.regionalPools||{}),...Object.values(gameState.provinces).map(p=>p.owner)]))armyRegions(gameState,c);
-    if(!choosingClan)releaseOutgrownVassals(gameState);
+    if(!choosingClan){releaseOutgrownVassals(gameState);updateCause245(gameState);}
     updateSmallClanBonus(gameState);
     recordHistoricalClans(gameState);
     document.getElementById("current-date-label").textContent = gameState.eraLabel;
@@ -3507,16 +3876,16 @@
     const stats=document.getElementById("header-stats-summary");
     const groups=[
       [`当主: ${profile.leader}`,`相談役: ${profile.advisor}`,`官位・役職: ${[t.rank,t.courtOffice,t.post].filter(v=>v&&v!=="なし"&&v!=="未確認").join("・")||"なし"}`,`支配国: ${owned.length}国`],
-      [`石高: ${formatKoku(totalKoku)}`,`威信: ${prestige(gameState.playerClan)}`,`兵力: ${troopLabel(gameState)}`,`軍資金: ${gameState.gold.toLocaleString()}貫`,`月収: ${monthlyIncome(gameState,gameState.playerClan).toLocaleString()}貫`]
+      [`石高: ${formatKoku(totalKoku)}`,`威信: ${prestige(gameState.playerClan)}`,`兵力: ${troopLabel(gameState)}`,`軍資金: ${gameState.gold.toLocaleString()}貫`,monthlyIncomeLabel247(gameState)]
     ];
     stats.replaceChildren();
-    for(const group of groups){const row=document.createElement("div");row.className="header-stat-line";for(const value of group){const item=document.createElement("span");item.textContent=value;if(value.startsWith("支配国:"))item.title=owned.map(p=>p.name).join("、")||"なし";row.appendChild(item);}stats.appendChild(row);}
+    for(const group of groups){const row=document.createElement("div");row.className="header-stat-line";for(const value of group){const item=document.createElement("span");item.textContent=value;if(value.startsWith("支配国:"))item.title=owned.map(p=>p.name).join("、")||"なし";if(value.startsWith("月収:")&&causeActive245(gameState,"日本の副王"))item.title="合計月収（通常月収）。威信に等しい"+causeIncome245(gameState)+"貫を加算。";row.appendChild(item);}stats.appendChild(row);}
 
     renderMapOverlay();
     renderLeftPanel();
     renderRightPanel();
     renderClanSelectorBar();
-    for(const id of ["left-panel","right-panel","bottom-dock","date-pill","header-stats-summary","advance-turn-top-btn"])document.getElementById(id).style.display=choosingClan?"none":"";
+    for(const id of ["left-panel","right-panel","bottom-dock","date-pill","header-stats-summary","advance-turn-top-btn","cause245-btn"])document.getElementById(id).style.display=choosingClan?"none":"";
     syncPanelVisibility();
     if(choosingClan)document.getElementById("player-clan-badge").textContent="地図から勢力を選択";
     checkEnding();
@@ -3555,6 +3924,7 @@
     syncAllUI();
   });
 
+  document.getElementById("cause245-btn").addEventListener("click",openCause245);
   document.getElementById("advance-turn-top-btn").addEventListener("click", () => {
     advanceTurn("");
   });
@@ -3658,7 +4028,7 @@
     syncAllUI();
     fitMapToStage();
     const opts=document.getElementById("scenario-options");for(const sc of SCENARIOS){const b=document.createElement("button");b.className="rec-chip"+(sc===scenario?" active":"");b.style.padding="18px";b.innerHTML=`<strong>${sc[0]}年${sc[1]}月</strong><br>${sc[2]}`;b.onclick=()=>{scenario=sc;for(const x of opts.children)x.classList.remove("active");b.classList.add("active");};opts.appendChild(b);}
-    document.getElementById("scenario-confirm").onclick=()=>{document.querySelector(".header-title").textContent=`日本戦国シミュレーター ${scenario[0]}`;document.title=`日本戦国シミュレーター ${scenario[0]}`;gameState=scenarioState("上杉家");choosingClan=true;selectedClanCandidate=null;selectedProvinceId=null;undoStack=[];storyEntryIndex=0;activeChatTarget=null;currentLeftTab="story";setActiveDockTab("story");syncAllUI();document.getElementById("scenario-picker").style.display="none";};
+    document.getElementById("scenario-confirm").onclick=()=>{document.querySelector(".header-title").textContent=`日本戦国シミュレーター ${scenario[0]} v248`;document.title=`日本戦国シミュレーター ${scenario[0]} v248`;gameState=scenarioState("上杉家");choosingClan=true;selectedClanCandidate=null;selectedProvinceId=null;undoStack=[];storyEntryIndex=0;activeChatTarget=null;currentLeftTab="story";setActiveDockTab("story");syncAllUI();document.getElementById("scenario-picker").style.display="none";};
   }).catch(err => console.error("地図の初期化に失敗", err));
 })();
 </script>
