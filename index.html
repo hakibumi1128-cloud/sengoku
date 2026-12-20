@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>日本戦国シミュレーター 1560 v250</title>
+<title>日本戦国シミュレーター 1560 v251</title>
 <style>
   :root {
     --bg-canvas: #e9e0cc;
@@ -856,7 +856,7 @@
   <!-- トップヘッダー -->
   <header id="top-header">
     <div class="header-left">
-      <span class="header-title">日本戦国シミュレーター 1560 v250</span>
+      <span class="header-title">日本戦国シミュレーター 1560 v251</span>
       <span class="header-sub" id="player-clan-badge">永禄三年・上杉家</span>
     </div>
     <div class="header-right">
@@ -2102,7 +2102,7 @@
     const me=choosingClan?null:gameState.playerClan;
     const sekiSelection=false;
     const owners=[...new Set(Object.values(gameState.provinces).map(p=>p.owner))];
-    const bishamontenTarget249=me&&causeActive245(gameState,"毘沙門天の導き")?gameState.cause245.target:null;
+    const bishamontenTarget249=me&&causeActive245(gameState,"毘沙門天の導き")&&gameState.cause245.bishamontenPhase251==="active"?gameState.cause245.target:null;
     const colorFor=c=>c===bishamontenTarget249?"#ffffff":(choosingClan?(sekiSelection?"#000000":null):c===me?"#1565d8":protectedRelation(me,c)?(effectiveRelation(gameState,me,c)==="停戦"?"#e5b500":"#16803b"):hostileOrWar(me,c)?"#d71920":null);
     const ids=new Uint8Array(PROVINCE_DEFS.length+1);
     PROVINCE_DEFS.forEach((d,i)=>{ids[i+1]=owners.indexOf(gameState.provinces[d.id]?.owner)+1;});
@@ -2751,6 +2751,7 @@
     const c=st.playerClan, normal=normalIncome246(st,c), bonus=causeIncome245(st), dip=goodwillNet[c]||0;
     const total=normal+bonus+dip;
     st.gold+=total;
+    if(causeActive245(st,"浄土真宗の教え"))logs.push(`【浄土真宗の教え】商業収入倍増により ${bonus.toLocaleString()}貫を追加獲得。`);
     if(causeActive245(st,"日本の副王")){
       const fmt=n=>Number(n).toLocaleString("ja-JP");
       logs.push(`【日本の副王】通常収入 ${fmt(normal)}貫 ＋ 威信収入 ${fmt(bonus)}貫${dip?` ＋ 外交収支 (${dip>=0?"+":""}${fmt(dip)}貫)`:""} ＝ 入金 ${fmt(total)}貫。`);
@@ -3013,6 +3014,8 @@
     if(aiBusy||gameState.endingKind||document.getElementById("ending-dialog"))return; setBusy(true);
     try {
     failedAttack224=[];
+    // The target displayed when planning stays in effect through battle resolution.
+    const bishamontenTurn251=gameState.cause245?.bishamontenPhase251?gameState.cause245:null;
     const npcWarPausedThisTurn249=npcWarPaused249(gameState);
     let before = gameState.advisorBaseline || advisorSnapshot();
     let actionLogs = [];
@@ -3108,6 +3111,7 @@
     updateCause245(gameState,paragraphs);
     npcDomestic212(gameState,goodwillNet,paragraphs);
     recoverArmies(gameState);
+    advanceBishamonten251(gameState,bishamontenTurn251);
     if(gameState.playerClan==="武田家"&&gameState.year===1575&&gameState.month===5&&gameState.triggeredEvents.includes("ev_nagashino_1575")){gameState.gold=0;}
 
     const after = advisorSnapshot();
@@ -3166,7 +3170,7 @@
   function mark194(p,key,cost=5000){const old=p.actions194?.[key]===monthIndex(gameState)&&p.actionOwners216?.[key]===p.owner?(p.actionSpend218?.[key]??5000):0;(p.actionSpend218 ||= {})[key]=old+cost;(p.actions194 ||= {})[key]=monthIndex(gameState);(p.actionOwners216 ||= {})[key]=p.owner;}
   function commercialBase194(p){return Math.max(1,Math.round((p.kokudaka-(p.developmentGain||0))/3600));}
   function commercialCap194(p){return 2*commercialBase194(p);}
-  function openCommerce194(id){const d=document.createElement("dialog");function draw(){const p=gameState.provinces[id],rate=10/smallClanFactor(gameState,gameState.playerClan),gain=p.commerce194||0;d.innerHTML=`<h2>${p.name}の商業</h2><p>軍資金：${gameState.gold}貫</p><p>月収：${commercialBase194(p)+gain} / ${commercialBase194(p)*3}貫</p>`;for(const n of [...new Set([1,10,50,100,300,500,Math.min(commercialCap194(p)-gain,Math.floor(Math.min(500,gameState.gold,remaining218(p,"commerce"))/rate))])].filter(n=>n>0&&n*rate<1000)){const b=document.createElement("button");b.style.cssText="display:block;width:100%;margin:8px 0;padding:8px";b.textContent=`${n*rate}貫 ／ 月収＋${n}貫`;b.disabled=n*rate>remaining218(p,"commerce")||gain+n>commercialCap194(p)||n*rate>500||gameState.gold<n*rate||p.owner!==gameState.playerClan;b.onclick=()=>{if(b.disabled)return;pushUndo();gameState.gold-=n*rate;p.commerce194=gain+n;mark194(p,"commerce",n*rate);syncAllUI();draw();};d.append(b);}const b=document.createElement("button");b.textContent="閉じる";b.onclick=()=>d.close();d.append(b);}d.addEventListener("close",()=>d.remove());document.body.append(d);draw();d.showModal();}
+  function openCommerce194(id){const d=document.createElement("dialog");function draw(){const p=gameState.provinces[id],rate=10/smallClanFactor(gameState,gameState.playerClan),gain=p.commerce194||0,mult=causeActive245(gameState,"浄土真宗の教え")&&p.owner===gameState.playerClan?2:1;d.innerHTML=`<h2>${p.name}の商業</h2><p>軍資金：${gameState.gold}貫</p><p>月収：${(commercialBase194(p)+gain)*mult} / ${commercialBase194(p)*3*mult}貫${mult===2?"（浄土真宗の教え：2倍）":""}</p>`;for(const n of [...new Set([1,10,50,100,300,500,Math.min(commercialCap194(p)-gain,Math.floor(Math.min(500,gameState.gold,remaining218(p,"commerce"))/rate))])].filter(n=>n>0&&n*rate<1000)){const b=document.createElement("button");b.style.cssText="display:block;width:100%;margin:8px 0;padding:8px";b.textContent=`${n*rate}貫 ／ 月収＋${n*mult}貫`;b.disabled=n*rate>remaining218(p,"commerce")||gain+n>commercialCap194(p)||n*rate>500||gameState.gold<n*rate||p.owner!==gameState.playerClan;b.onclick=()=>{if(b.disabled)return;pushUndo();gameState.gold-=n*rate;p.commerce194=gain+n;mark194(p,"commerce",n*rate);syncAllUI();draw();};d.append(b);}const b=document.createElement("button");b.textContent="閉じる";b.onclick=()=>d.close();d.append(b);}d.addEventListener("close",()=>d.remove());document.body.append(d);draw();d.showModal();}
   function developmentCap(p){return 2*(p.baseKoku184??(p.id==="p07_南信濃"&&gameState.provinces["p89_松本"]?180000:PROVINCE_DEFS.find(d=>d.id===p.id).kokudaka));}
   function openDevelopment(id){
     const d=document.createElement("dialog");d.style.cssText="padding:24px;border:1px solid #777;border-radius:8px;max-width:90vw;background:#fff;color:#222";
@@ -3746,9 +3750,10 @@
   const UNIQUE245={
     伊達家:["婚姻外交","東北の中立・友好大名と親善0で婚姻。12か月経過後、相手の承諾・石高条件なしに領土編入。"],
     北条家:["執権の系譜","自領の相模への敵の攻撃成功率を10%に固定。"],
-    武田家:["甲斐源氏の誇り","発動中、毎月攻撃成功率＋0.5ポイント（最大30）。他の大義名分に変更しても蓄積値を保存。"],
+    武田家:["甲斐源氏の誇り","発動中、毎月攻撃成功率＋3ポイント（最大30）。他の大義名分に変更しても蓄積値を保存。"],
     織田家:["天下布武","攻撃成功率＋20ポイント。"],
     姉小路家:["官位上昇","月収＋1,000貫、従三位まで官位費用半額。従三位到達で10万貫を受け取り終了。"],
+    本願寺家:["浄土真宗の教え","領国の商業月収が2倍。商業の開発上限や開発費用は変更しない。"],
     足利家:["室町幕府再興","親善費用無料、援軍再要請のクールダウンなし。"],
     尼子家:["八カ国守護","出雲・隠岐（地図外）・伯耆・因幡・石見・安芸・備後・備中への攻撃成功率＋25ポイント。"],
     朝倉家:["文治外交","援軍を伴う攻撃成功率＋20ポイント。"],
@@ -3759,7 +3764,7 @@
     毛利家:["三本の矢","1か月に異なる2領国へ攻撃可能。攻撃失敗時の自軍損失は敵軍と同数。"]
   };
   function unique245(st){
-    if(["上杉家","長尾家"].includes(st.playerClan))return monthIndex(st)<=1562*12+8?["関白の威光","相模・伊豆を除く北条領への攻撃成功率100%。"]:["毘沙門天の導き","ランダムな隣接の非同盟・非婚姻勢力への攻撃成功率＋30ポイント。そこから1領国を占領するまで維持。"];
+    if(["上杉家","長尾家"].includes(st.playerClan))return monthIndex(st)<=1562*12+8?["関白の威光","相模・伊豆を除く北条領への攻撃成功率100%。"]:["毘沙門天の導き","ランダムな隣接の非同盟・非婚姻勢力への攻撃成功率＋30ポイント。1か月発動、翌月休止、その次の月は別の 攻撃可能な勢力を選定。"];
     return UNIQUE245[st.playerClan]||null;
   }
   function adjacentVassals245(st,a,b){
@@ -3782,6 +3787,7 @@
     st.cause245={clan:st.playerClan,home:dominantRegion245(st,st.playerClan),active:"region",unified:false,reward:false,takeda:0,ended:[],target:null};
     if(unified245(st,st.cause245.home)){st.cause245.unified=true;st.cause245.reward=true;st.cause245.active="national";}
     const unique=unique245(st);if(unique)st.cause245.active=unique[0];
+    if(causeActive245(st,"毘沙門天の導き"))ensureBishamonten251(st);
   }
   function causeActive245(st,name){return st.cause245?.active===name&&(unique245(st)?.[0]===name||name==="region"||name==="national");}
   function normalizeTitles245(st){
@@ -3791,14 +3797,38 @@
     // Preserve marriage dates; never start paid diplomacy automatically.
     for(const [a,rs] of Object.entries(st.relations||{}))if(alive(st,a))for(const [b,r] of Object.entries(rs))if(alive(st,b)&&r==="婚姻")(st.marriedSince245 ||= {})[treatyKey(a,b)]??=monthIndex(st);
   }
-  function chooseUesugiTarget245(st,force=false){
-    const state=st.cause245;if(!state)return;
+  // v251: roll only at the start of each active month. No new target after a conquest.
+  function chooseUesugiTarget245(st){
+    const q=st.cause245;if(!q)return;
     const c=st.playerClan;
     const options=[...new Set(Object.values(st.provinces).map(p=>p.owner))].filter(b=>b!==c&&adjacentVassals245(st,c,b)&&!["同盟","婚姻","従属","味方","停戦"].includes(effectiveRelation(st,c,b)));
-    if(force||!options.includes(state.target))state.target=options.length?options[Math.floor(Math.random()*options.length)]:null;
+    const alternatives=options.filter(b=>b!==q.bishamontenLast251);
+    const pool=alternatives.length?alternatives:options;
+    q.target=pool.length?pool[Math.floor(Math.random()*pool.length)]:null;
+  }
+  function ensureBishamonten251(st){
+    const q=st.cause245;
+    if(q.bishamontenPhase251)return;
+    q.bishamontenPhase251="active";
+    chooseUesugiTarget245(st);
+  }
+  function advanceBishamonten251(st,turnCause){
+    const q=st.cause245;
+    if(!q||q!==turnCause||!q.bishamontenPhase251||unique245(st)?.[0]!=="毘沙門天の導き")return;
+    if(q.bishamontenPhase251==="active"){
+      q.bishamontenLast251=q.target;
+      q.target=null;
+      q.bishamontenPhase251="interval";
+    }else{
+      q.bishamontenPhase251="active";
+      chooseUesugiTarget245(st);
+    }
+  }
+  function commercialIncome251(st,c){
+    return Object.values(st.provinces).filter(p=>p.owner===c).reduce((n,p)=>n+commercialBase194(p)+(p.commerce194||0),0);
   }
   function causeIncome245(st){
-    return causeActive245(st,"官位上昇")?1000:causeActive245(st,"日本の副王")?prestigeFor(st,st.playerClan):0;
+    return causeActive245(st,"官位上昇")?1000:causeActive245(st,"日本の副王")?prestigeFor(st,st.playerClan):causeActive245(st,"浄土真宗の教え")?commercialIncome251(st,st.playerClan):0;
   }
   function updateCause245(st,logs=[]){
     let q=st.cause245;
@@ -3816,11 +3846,11 @@
       q.ended.push("官位上昇");st.gold+=100000;q.active=q.unified?"national":"region";logs.push("【大義名分】従三位到達、軍資金10万貫を獲得。官位上昇終了。");
     }
     // 日本の副王は月次決算で実際に加算した後、合計1万貫超過を判定する。
-    if(causeActive245(st,"毘沙門天の導き"))chooseUesugiTarget245(st);
+    if(causeActive245(st,"毘沙門天の導き"))ensureBishamonten251(st);
   }
   function tickCause245(st,logs){
     updateCause245(st,logs);
-    if(causeActive245(st,"甲斐源氏の誇り"))st.cause245.takeda=Math.min(30,st.cause245.takeda+.5);
+    if(causeActive245(st,"甲斐源氏の誇り"))st.cause245.takeda=Math.min(30,st.cause245.takeda+3);
   }
   function causeChance245(st,p,a,base){
     const me=st.playerClan, d=p.owner, q=st.cause245, r=REGION_BY_PROV245[p.name];
@@ -3829,7 +3859,7 @@
       if(causeActive245(st,"national"))base+=(r==="畿内"||unified245(st,"畿内"))?.20:.10;
       if(causeActive245(st,"天下布武"))base+=.20;
       if(causeActive245(st,"甲斐源氏の誇り"))base+=q.takeda/100;
-      if(causeActive245(st,"毘沙門天の導き")&&d===q.target)base+=.30;
+      if(causeActive245(st,"毘沙門天の導き")&&q.bishamontenPhase251==="active"&&d===q.target)base+=.30;
       if(causeActive245(st,"八カ国守護")&&["出雲","隠岐","伯耆","因幡","石見","安芸","西備後","東備後","備中"].includes(p.name))base+=.25;
       if(causeActive245(st,"文治外交")&&(st.soloAid||aidOrders(p).some(o=>aidDispatchCount(o.clan,p)>0)))base+=.20;
       if(causeActive245(st,"九州探題の威")&&st.otomoCounter245?.[d]===(monthIndex(st)+(aiBusy?0:1))&&findProvByName(st,"豊後")?.owner===me)base+=.40;
@@ -3842,7 +3872,6 @@
   }
   function afterConquest245(st,p,old,logs){
     if(battleGekoku245){failedAttack224.push([p.id,"下剋上"]);logs.push("【下剋上】"+p.name+"を占領した。");}
-    if(causeActive245(st,"毘沙門天の導き")&&old===st.cause245.target)chooseUesugiTarget245(st,true);
     normalizeTitles245(st);updateCause245(st,logs);
   }
   function dateCanMarry245(st,target){
@@ -3887,7 +3916,7 @@
       if(u&&!q.ended.includes(u[0]))choices.push([u[0],...u]);
       for(const [key,label,desc] of choices){
         const b=document.createElement("button");b.style.cssText="display:block;text-align:left;width:100%;padding:10px;margin:8px 0;white-space:normal";
-        b.textContent=(q.active===key?"【発動中】":"")+label+" — "+desc+(key==="甲斐源氏の誇り"?"　現在＋"+q.takeda+"ポイント":key==="毘沙門天の導き"?"　対象："+(q.target||"未選択"):"");
+        b.textContent=(q.active===key?(key==="毘沙門天の導き"&&q.bishamontenPhase251==="interval"?"【インターバル】":"【発動中】"):"")+label+" — "+desc+(key==="甲斐源氏の誇り"?"　現在＋"+q.takeda+"ポイント":key==="毘沙門天の導き"?(q.bishamontenPhase251==="interval"?"　今月は効果なし":q.bishamontenPhase251==="active"?"　対象："+(q.target||"なし"):""):key==="浄土真宗の教え"?"　追加月収＋"+commercialIncome251(st,st.playerClan).toLocaleString()+"貫":"");
         b.disabled=q.active===key||(q.active==="三本の矢"&&queuedTargets245().size>1);
         b.onclick=()=>{pushUndo();q.active=key;updateCause245(st);syncAllUI();draw();};d.append(b);
       }
@@ -4015,7 +4044,7 @@
       [`石高: ${formatKoku(totalKoku)}`,`威信: ${prestige(gameState.playerClan)}`,`兵力: ${troopLabel(gameState)}`,`軍資金: ${gameState.gold.toLocaleString()}貫`,monthlyIncomeLabel247(gameState)]
     ];
     stats.replaceChildren();
-    for(const group of groups){const row=document.createElement("div");row.className="header-stat-line";for(const value of group){const item=document.createElement("span");item.textContent=value;if(value.startsWith("支配国:"))item.title=owned.map(p=>p.name).join("、")||"なし";if(value.startsWith("月収:")&&causeActive245(gameState,"日本の副王"))item.title="合計月収（通常月収）。威信に等しい"+causeIncome245(gameState)+"貫を加算。";row.appendChild(item);}stats.appendChild(row);}
+    for(const group of groups){const row=document.createElement("div");row.className="header-stat-line";for(const value of group){const item=document.createElement("span");item.textContent=value;if(value.startsWith("支配国:"))item.title=owned.map(p=>p.name).join("、")||"なし";if(value.startsWith("月収:")&&causeActive245(gameState,"日本の副王"))item.title="合計月収（通常月収）。威信に等しい"+causeIncome245(gameState)+"貫を加算。";if(value.startsWith("月収:")&&causeActive245(gameState,"浄土真宗の教え"))item.title="浄土真宗の教え：商業収入"+causeIncome245(gameState)+"貫を追加。";row.appendChild(item);}stats.appendChild(row);}
 
     renderMapOverlay();
     renderLeftPanel();
@@ -4164,7 +4193,7 @@
     syncAllUI();
     fitMapToStage();
     const opts=document.getElementById("scenario-options");for(const sc of SCENARIOS){const b=document.createElement("button");b.className="rec-chip"+(sc===scenario?" active":"");b.style.padding="18px";b.innerHTML=`<strong>${sc[0]}年${sc[1]}月</strong><br>${sc[2]}`;b.onclick=()=>{scenario=sc;for(const x of opts.children)x.classList.remove("active");b.classList.add("active");};opts.appendChild(b);}
-    document.getElementById("scenario-confirm").onclick=()=>{document.querySelector(".header-title").textContent=`日本戦国シミュレーター ${scenario[0]} v250`;document.title=`日本戦国シミュレーター ${scenario[0]} v250`;gameState=scenarioState("上杉家");choosingClan=true;selectedClanCandidate=null;selectedProvinceId=null;undoStack=[];storyEntryIndex=0;activeChatTarget=null;currentLeftTab="story";setActiveDockTab("story");syncAllUI();document.getElementById("scenario-picker").style.display="none";};
+    document.getElementById("scenario-confirm").onclick=()=>{document.querySelector(".header-title").textContent=`日本戦国シミュレーター ${scenario[0]} v251`;document.title=`日本戦国シミュレーター ${scenario[0]} v251`;gameState=scenarioState("上杉家");choosingClan=true;selectedClanCandidate=null;selectedProvinceId=null;undoStack=[];storyEntryIndex=0;activeChatTarget=null;currentLeftTab="story";setActiveDockTab("story");syncAllUI();document.getElementById("scenario-picker").style.display="none";};
   }).catch(err => console.error("地図の初期化に失敗", err));
 })();
 </script>
