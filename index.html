@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>日本戦国シミュレーター 1560 v248</title>
+<title>日本戦国シミュレーター 1560 v250</title>
 <style>
   :root {
     --bg-canvas: #e9e0cc;
@@ -642,6 +642,14 @@
     margin-bottom: 2px;
   }
 
+  #pop-prov-heading { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  #pop-court-btn { padding:3px 9px; font-size:12px; white-space:nowrap; }
+  #date-pill #cause245-btn, #date-pill #advance-turn-top-btn { white-space:nowrap; }
+
+  @media (pointer:coarse) {
+    #pop-court-btn { min-height:32px; }
+  }
+
   .popover-sub {
     font-size: 11.5px;
     color: var(--ink-secondary);
@@ -848,7 +856,7 @@
   <!-- トップヘッダー -->
   <header id="top-header">
     <div class="header-left">
-      <span class="header-title">日本戦国シミュレーター 1560 v248</span>
+      <span class="header-title">日本戦国シミュレーター 1560 v250</span>
       <span class="header-sub" id="player-clan-badge">永禄三年・上杉家</span>
     </div>
     <div class="header-right">
@@ -859,10 +867,11 @@
 
   <!-- 中央年月ピル -->
   <div id="date-pill">
+    <button id="cause245-btn" type="button">大義名分</button>
     <button class="date-arrow-btn" id="prev-log-btn" title="前の記述">◀</button>
     <span id="current-date-label">1560年4月末 桶狭間前夜</span>
     <button class="date-arrow-btn" id="next-log-btn" title="次の記述">▶</button>
-    <button id="advance-turn-top-btn">次月へ進行</button><button id="cause245-btn" type="button">大義名分</button>
+    <button id="advance-turn-top-btn">次月へ移行</button>
   </div>
 
   <!-- 地図ステージ -->
@@ -876,7 +885,7 @@
 
   <!-- 地図タップ操作ポップオーバー -->
   <div id="province-popover">
-    <div class="popover-title" id="pop-prov-name">大名名</div>
+    <div class="popover-title" id="pop-prov-heading"><span id="pop-prov-name">大名名</span><button type="button" class="pop-btn" id="pop-court-btn" hidden>朝廷</button></div>
     <div id="pop-diplomacy" style="font-size:11px;max-width:min(720px, 85vw);white-space:normal;line-height:1.6;color:var(--ink-secondary)"></div>
     <div class="popover-sub" id="pop-prov-owner">国名</div>
     <div class="popover-actions" id="pop-actions-grid"></div>
@@ -1101,15 +1110,123 @@
   };
 
   const EXTRA_ADVISORS = {"尼子家": "山中鹿介", "蘆名家": "金上盛備", "朝倉家": "朝倉景鏡", "浅井家": "遠藤直経", "六角家": "後藤賢豊", "北畠家": "鳥屋尾満栄", "若狭武田家": "粟屋勝久", "赤松家": "小寺政職", "浦上家": "宇喜多直家", "河野家": "村上通康", "鈴木家": "鈴木重意", "筒井家": "島清興", "伊東家": "伊東祐兵", "秋月家": "恵利暢堯", "最上家": "氏家定直", "里見家": "正木時茂", "斎藤家": "稲葉一鉄", "大友家": "立花道雪", "龍造寺家": "鍋島直茂", "島津家": "島津義弘", "佐竹家": "和田昭為", "南部家": "北信愛", "長宗我部家": "吉田孝頼", "能登畠山": "長続連"};
-  function getDaimyoProfile(name) {
-    if(gameState?.altRoute233==="信玄上洛"&&name==="武田家")return {...DAIMYO_INFO[name],leader:"武田信玄"};
-    if(gameState?.altRoute233==="上杉謙信の上洛"&&["上杉家","長尾家"].includes(name))return {...DAIMYO_INFO[name],leader:"上杉謙信"};
-    if(name==="毛利家") return {...DAIMYO_INFO[name],advisor:(gameState?.year>=1593?"福原広俊":"福原貞俊")};
-    return DAIMYO_INFO[name] || {
-      leader: `${name}当主`,
-      advisor: EXTRA_ADVISORS[name] || `${name}相談役（氏名未確認）`,
-      style: `${name}を率いる戦国武将。領国経営と家名存続を重視する。`
-    };
+  // v250: profiles use the actual scenario/turn date, never a stale previous game's date.
+  // Dates are in the game's year/month calendar; uncertain successors use a generic senior retainer.
+  const ADVISOR_TIMELINE250={
+    "武田家":[[156109,"高坂昌信"],[157307,"跡部勝資"],[158203,"筆頭家老"]],
+    "上杉家":[[157704,"直江信綱"],[158110,"直江兼続"],[162001,"筆頭家老"]],
+    "長尾家":[[157704,"直江信綱"],[158110,"直江兼続"],[162001,"筆頭家老"]],
+    "足利家":[[157307,"一色藤長"],[159701,"筆頭家老"]],
+    "織田家":[[157301,"羽柴秀吉"],[158206,"土方雄久"],[159001,"土方雄久"],[159301,"百々綱家"],[160901,"筆頭家老"]],
+    "北条家":[[158706,"北条氏規"],[160001,"筆頭家老"]],
+    "三好家":[[156501,"三好長逸"],[157001,"篠原長房"],[157304,"三好康長"],[158601,"筆頭家老"]],
+    "大友家":[[158509,"高橋紹運"],[158607,"吉弘統幸"],[160009,"筆頭家老"]],
+    "伊達家":[[157701,"遠藤基信"],[158511,"片倉景綱"],[161511,"片倉重長"]],
+    "徳川家":[[161011,"本多正純"],[163701,"筆頭家老"]],
+    "松平家":[[161011,"本多正純"],[163701,"筆頭家老"]],
+    "六角家":[[156310,"蒲生賢秀"],[156809,"三雲成持"],[158501,"筆頭家老"]],
+    "浅井家":[[157006,"赤尾清綱"],[157309,"筆頭家老"]],
+    "河野家":[[156710,"平岡房実"],[157401,"筆頭家老"]],
+    "里見家":[[156501,"正木時忠"],[157601,"正木頼忠"],[162201,"筆頭家老"]],
+    "最上家":[[157001,"氏家守棟"],[161501,"鮭延秀綱"],[164601,"筆頭家老"]],
+    "安東家":[[156001,"安東茂季"],[158201,"筆頭家老"]],
+    "一色家":[[156001,"筆頭家老"],[157201,"稲富祐直"],[161101,"筆頭家老"]],
+    "十河家":[[156101,"筆頭家老"]],
+    "伊東家":[[156001,"筆頭家老"],[159001,"稲津重政"],[160201,"筆頭家老"]],
+    "島津家":[[160001,"島津義久"],[161101,"島津義弘"],[162001,"筆頭家老"]],
+    "長宗我部家":[[156701,"谷忠澄"],[160001,"桑名吉成"],[161601,"筆頭家老"]],
+    "長曾我部家":[[156701,"谷忠澄"],[160001,"桑名吉成"],[161601,"筆頭家老"]],
+    "池田家":[[158404,"伊木忠次"],[160301,"伊木忠繁"],[162401,"筆頭家老"]],
+    "小早川家":[[159301,"平岡頼勝"],[160701,"筆頭家老"]],
+    "宇喜多家":[[158901,"長船綱直"],[160001,"明石全登"],[161601,"筆頭家老"]],
+    "真田家":[[159801,"矢沢頼康"],[163201,"筆頭家老"]],
+    "細川家":[[161201,"松井興長"],[166201,"筆頭家老"]],
+    "南部家":[[161309,"筆頭家老"]],
+    "佐竹家":[[160901,"筆頭家老"]],
+    "相馬家":[[159006,"相馬義胤"],[161501,"筆頭家老"]],
+    "宇都宮家":[[158801,"芳賀高継"]],
+    "大宝寺家":[[156901,"筆頭家老"]],
+    "浪岡家":[[156204,"筆頭家老"]],
+    "河内畠山家":[[157105,"遊佐信教"],[157601,"筆頭家老"]],
+    "山名家":[[157101,"垣屋光成"],[158101,"筆頭家老"]],
+    "小田家":[[157601,"菅谷範貞"]],
+    "鍋島家":[[160206,"鍋島茂里"],[160901,"筆頭家老"]],
+    "蒲生家":[[160001,"蒲生郷成"],[161501,"筆頭家老"]],
+    "豊臣家":[[159001,"石田三成"],[160010,"大野治長"],[161506,"筆頭家老"]],
+    "羽柴家":[[159001,"石田三成"],[160010,"筆頭家老"]]
+  };
+  function profileAt250(st,name){
+    const base=DAIMYO_INFO[name]||{leader:name+"当主",advisor:EXTRA_ADVISORS[name]||"筆頭家老",style:name+"を率いる戦国武将。領国経営と家名存続を重視する。"};
+    const date=st?st.year*100+st.month:156004;
+    let leader=base.leader,advisor=base.advisor;
+    if(st?.altRoute233==="信玄上洛"&&name==="武田家")leader="武田信玄";
+    if(st?.altRoute233==="上杉謙信の上洛"&&["上杉家","長尾家"].includes(name))leader="上杉謙信";
+    if(name==="毛利家")advisor=date>=159301?"福原広俊":"福原貞俊";
+    for(const [from,who] of ADVISOR_TIMELINE250[name]||[])if(date>=from)advisor=who;else break;
+    if(advisor===leader)advisor="筆頭家老";
+    return {...base,leader,advisor};
+  }
+  function getDaimyoProfile(name){return profileAt250(gameState,name);}
+
+  // Correct obvious anachronistic starting rulers and key ranks/offices. This runs only
+  // when creating a scenario: earned titles and the alternate historical branches are preserved.
+  function startingProfiles250(st){
+    const y=st.year,m=st.month;
+    const leader=(c,n)=>{if(alive(st,c)){DAIMYO_INFO[c]??={advisor:EXTRA_ADVISORS[c]||"筆頭家老",style:"領国の維持を図る。"};DAIMYO_INFO[c].leader=n;}};
+    const set=(c,rank,courtOffice,post)=>{if(!alive(st,c))return;const t=st.titles[c]??={rank:"なし",post:"なし"};if(rank!=null)t.rank=rank;if(courtOffice!=null)t.courtOffice=courtOffice;if(post!=null)t.post=post;};
+    if(y<1600){
+      leader("伊達家",y<=1560?"伊達晴宗":y<=1584?"伊達輝宗":"伊達政宗");
+      leader("上杉家",y===1560?"長尾景虎":y===1567?"上杉輝虎":y<1578?"上杉謙信":"上杉景勝");
+      if(y===1560)leader("長尾家","長尾景虎");
+      leader("毛利家",y<1572?"毛利元就":"毛利輝元");
+      leader("北条家",y<1572?"北条氏康":y<1582?"北条氏政":"北条氏直");
+      leader("長宗我部家",y===1560?"長宗我部国親":"長宗我部元親");
+      leader("大友家",y<1575?"大友宗麟":"大友義統");
+      leader("島津家",y===1560?"島津貴久":"島津義久");
+      leader("南部家",y<1582?"南部晴政":"南部信直");
+      leader("最上家",y<1572?"最上義守":"最上義光");
+      leader("佐竹家",y===1560?"佐竹義昭":"佐竹義重");
+      leader("里見家",y<1575?"里見義堯":y<1578?"里見義弘":y<1587?"里見義頼":"里見義康");
+      leader("龍造寺家",y<1587?"龍造寺隆信":"龍造寺政家");
+      leader("筒井家",y<1587?"筒井順慶":"筒井定次");
+      leader("伊東家",y<1590?"伊東義祐":"伊東祐兵");
+      leader("相馬家",y<1582?"相馬盛胤":"相馬義胤");
+      leader("秋月家",y<1587?"秋月種実":"秋月種長");
+      leader("葛西家",y<1572?"葛西晴胤":"葛西晴信");
+      if(y>=1567)leader("浪岡家","浪岡顕村");
+      if(y>=1582)leader("宇喜多家","宇喜多秀家");
+      if(y===1567)leader("三好家","三好義継");
+      if(y===1572||y===1575)leader("三好家","三好長治");
+      if(y>=1587)leader("池田家","池田輝政");
+      if(y>=1584)leader("細川家","細川忠興");
+      if(y===1560)leader("武田家","武田信玄");
+      if(y===1575||y===1577)leader("武田家","武田勝頼");
+      if(y===1560||y===1567)leader("足利家","足利義輝");
+    }
+    if(y===1615)leader("因州池田家","池田長幸");
+    // Active offices, not posthumous ranks. Retain scenario-specific fictitious posts
+    // expressly specified in the game, e.g. 毛利の副将軍.
+    if(y===1560){set("上杉家","従五位下");set("長尾家","従五位下");}
+    if(y>=1572&&y<=1577){set("上杉家","従五位下",null,"関東管領");}
+    if(y===1575||y===1577)set("武田家","なし","なし");
+    if(y===1577)set("織田家","正三位","内大臣");
+    if(y===1584){set("織田家","正五位下","左近衛権中将");set("徳川家","従三位","参議");}
+    if(y===1587){set("織田家","従二位","権大納言");set("豊臣家","従一位","関白");set("徳川家","正三位","権大納言");set("伊達家","従五位下","なし");set("毛利家","従四位下","なし");}
+    if(y===1590){
+      set("豊臣家","従一位","関白");
+      set("徳川家","従二位","権大納言");
+      set("上杉家","従三位","参議");
+      set("毛利家","従四位上","参議");
+      set("織田家","正二位","内大臣");
+      set("北条家","従五位下","なし");
+    }
+    if(y===1600)set("豊臣家","従二位","権中納言");
+    if(y===1615){
+      set("徳川家","正二位","内大臣","征夷大将軍");
+      // Masamune's promotion to the council came later in 1615.
+      set("伊達家","従四位下","なし");
+      set("毛利家","従四位下","侍従");
+    }
   }
 
   // =========================================================================
@@ -1293,7 +1410,7 @@
   override("ev_gifu_1567","斎藤家が滅亡し、美濃を含む旧領は織田家領となった。織田家の官位は従四位下となった。",st=>{absorb(st,"斎藤家","織田家");give(st,"織田家","美濃");(st.titles["織田家"]??={rank:"なし",post:"なし"}).rank="従四位下";});
   override("ev_jyoraku_1568","織田信長が上洛し、南近江・北摂津・和泉を獲得。河内畠山・筒井が臣従し、松永家が北大和で独立して織田家に臣従。足利義昭が山城で独立、織田家と60ヶ月同盟を結んだ。",st=>{give(st,"織田家","南近江","山城","北摂津","和泉");vassal(st,"河内畠山家","織田家");vassal(st,"筒井家","織田家");give(st,"松永家","北大和");vassal(st,"松永家","織田家");give(st,"足利家","山城");delete st.overlords["足利家"];DAIMYO_INFO["足利家"].leader="足利義昭";setRelation(st,"足利家","織田家","同盟");st.treatyEnds[treatyKey("足利家","織田家")]=monthIndex(st)+60;},st=>alive(st,"織田家"));
   override("ev_suruga_1568","今川家滅亡。徳川家が遠江、武田家が駿河を獲得し、三国婚姻同盟が崩壊した。",st=>{for(const [a,b] of [["武田家","今川家"],["武田家","北条家"],["北条家","今川家"]])setRelation(st,a,b,"中立");setRelation(st,"武田家","北条家","敵対");absorb(st,"松平家","徳川家");setRelation(st,"織田家","徳川家","婚姻");absorb(st,"今川家","武田家");give(st,"徳川家","遠江");give(st,"武田家","駿河");},st=>alive(st,"武田家")&&alive(st,"今川家"));
-  override("ev_bakufu_1573","将軍の京追放。山城は織田領、足利家は東備後へ移封。毛利家は副将軍に就任し足利家と120ヶ月同盟。武田勝頼が家督を継ぐ。",st=>{setRelation(st,"足利家","織田家","敵対");give(st,"織田家","山城");give(st,"足利家","東備後");delete st.overlords["足利家"];st.titles["足利家"].post="征夷大将軍";DAIMYO_INFO["足利家"].leader="足利義昭";DAIMYO_INFO["武田家"].leader="武田勝頼";setRelation(st,"足利家","毛利家","同盟");st.treatyEnds[treatyKey("足利家","毛利家")]=monthIndex(st)+120;for(const [c,t] of Object.entries(st.titles))if(c!=="毛利家"&&t.post==="副将軍")t.post="なし";st.titles["毛利家"].post="副将軍";},st=>alive(st,"足利家")&&alive(st,"織田家")&&alive(st,"毛利家"));
+  override("ev_bakufu_1573","将軍の京追放。織田・足利の同盟は解消され敵対となる。山城は織田領、足利家は東備後へ移封。毛利家は副将軍に就任し足利家と120ヶ月同盟。武田勝頼が家督を継ぐ。",st=>{setRelation(st,"足利家","織田家","敵対");give(st,"織田家","山城");give(st,"足利家","東備後");delete st.overlords["足利家"];st.titles["足利家"].post="征夷大将軍";DAIMYO_INFO["足利家"].leader="足利義昭";DAIMYO_INFO["武田家"].leader="武田勝頼";setRelation(st,"足利家","毛利家","同盟");st.treatyEnds[treatyKey("足利家","毛利家")]=monthIndex(st)+120;for(const [c,t] of Object.entries(st.titles))if(c!=="毛利家"&&t.post==="副将軍")t.post="なし";st.titles["毛利家"].post="副将軍";},st=>alive(st,"足利家")&&alive(st,"織田家")&&alive(st,"毛利家"));
   override("ev_otate_1578","御館の乱により武田家が東上野・西上野を獲得。武田・上杉が婚姻同盟を結び、北条・武田の婚姻同盟は解消された。",st=>{give(st,"武田家","東上野","西上野");if(st.titles["上杉家"])st.titles["上杉家"]={rank:"なし",post:"なし"};if(st.relations["北条家"]?.["武田家"]==="婚姻")setRelation(st,"北条家","武田家","中立");if(alive(st,"武田家")&&alive(st,"上杉家"))setRelation(st,"武田家","上杉家","婚姻");});
   addEvent("ev_amago",1566,11,"尼子滅亡","尼子家の領土を毛利家が獲得した。",st=>absorb(st,"尼子家","毛利家"),st=>alive(st,"尼子家"));
   addEvent("ev_ichi",1567,9,"お市の輿入れ","浅井家と織田家が婚姻を結んだ。",st=>setRelation(st,"浅井家","織田家","婚姻"),st=>alive(st,"浅井家")&&alive(st,"織田家"));
@@ -1326,8 +1443,8 @@
     if(y===1567||y===1572)timedAlliance(st,"浅井家","朝倉家",120);
     if(y>=1572)give(st,"織田家","北伊勢","南伊勢");if(y===1572)give(st,"本願寺家","北伊勢");
     st.titles["足利家"].rank="正二位";st.titles["足利家"].post="征夷大将軍";
-    if(y===1572||y===1575){setRelation(st,"足利家","毛利家","中立");timedAlliance(st,"足利家","織田家",24);}
-    if(y===1577){setRelation(st,"足利家","織田家","敵対");timedAlliance(st,"足利家","毛利家",120);}
+    if(y===1572){setRelation(st,"足利家","毛利家","中立");timedAlliance(st,"足利家","織田家",24);}
+    if(y===1575||y===1577){setRelation(st,"足利家","織田家","敵対");timedAlliance(st,"足利家","毛利家",120);}
     if(y===1572)give(st,"朝倉家","若狭");
     if(y>=1575){give(st,"織田家","河内","若狭");absorb(st,"浦上家","宇喜多家");timedAlliance(st,"宇喜多家","毛利家",24);}
     if(y===1577){vassal(st,"赤松家","織田家");absorb(st,"能登畠山","上杉家");give(st,"上杉家","能登");timedAlliance(st,"上杉家","本願寺家",120);if(!st.triggeredEvents.includes("ev_nanao"))st.triggeredEvents.push("ev_nanao");}
@@ -1383,7 +1500,7 @@
   addEvent("ev_ise_north",1568,2,"北伊勢平定","織田家が北伊勢を占領した。",st=>give(st,"織田家","北伊勢"),st=>alive(st,"織田家"));
   addEvent("ev_ise_south",1569,8,"南伊勢平定","織田家が南伊勢を占領した。",st=>give(st,"織田家","南伊勢"),st=>alive(st,"織田家"));
   addEvent("ev_hatakeyama_fall",1575,4,"河内畠山滅亡","河内畠山家が滅亡し、河内は織田領、南紀伊は鈴木領となった。",st=>{absorb(st,"河内畠山家","織田家");give(st,"織田家","河内");give(st,"鈴木家","南紀伊");for(const c of Object.keys(st.relations["河内畠山家"]||{}))setRelation(st,"河内畠山家",c,"中立");for(const [c,l] of Object.entries(st.overlords))if(l==="河内畠山家"){delete st.overlords[c];setRelation(st,c,l,"中立");}},st=>alive(st,"織田家")&&alive(st,"河内畠山家"));
-  addEvent("ev_oda_udaijin",1577,11,"信長の右大臣就任","織田信長が右大臣に就任した。",st=>{const t=st.titles["織田家"];t.courtOffice="右大臣";if(RANKS.indexOf(t.rank)<RANKS.indexOf("正三位"))t.rank="正三位";},st=>alive(st,"織田家"));
+  addEvent("ev_oda_udaijin",1577,11,"信長の右大臣就任","織田信長が右大臣に就任した。",st=>{const t=st.titles["織田家"];t.courtOffice="右大臣";if(RANKS.indexOf(t.rank)<RANKS.indexOf("従二位"))t.rank="従二位";},st=>alive(st,"織田家"));
   addEvent("ev_tosa_unification",1575,2,"長宗我部の土佐統一","長宗我部家が西土佐を占領し、土佐を統一した。",st=>give(st,"長宗我部家","西土佐"),st=>alive(st,"長宗我部家")&&findProvByName(st,"東土佐")?.owner==="長宗我部家");
   addEvent("ev_uesugi_west_etchu",1566,9,"上杉家の西越中平定","上杉家が西越中を平定した。",st=>give(st,"上杉家","西越中"),st=>alive(st,"上杉家")&&findProvByName(st,"西越中")?.owner!=="上杉家");
   addEvent("ev_namioka_fall170",1578,7,"浪岡家滅亡","大浦為信が浪岡城を攻略し、浪岡家が滅亡。陸奥は大浦領となる。",st=>{absorb(st,"浪岡家","大浦家");give(st,"大浦家","陸奥");},st=>findProvByName(st,"陸奥")?.owner==="浪岡家");
@@ -1409,7 +1526,7 @@
   function chooseSeki163(st){return new Promise(resolve=>{const d=document.createElement("dialog");d.innerHTML="<h2>関ヶ原の戦いに勝ったのは？</h2>";d.addEventListener("cancel",e=>e.preventDefault());for(const c of ["東軍","西軍"]){const b=document.createElement("button");b.textContent=c;b.style.margin="12px";b.onclick=()=>{st.sekiWinner163=c;d.close();d.remove();resolve(c);};d.appendChild(b);}document.body.appendChild(d);d.showModal();});}
 
   const osaka179={森:"美作",田中:"筑後",中川:"豊後 北日向",相良:"南肥後",細川:"豊前",黒田:"筑前",毛利:"周防 長門",福島:"安芸 東備後 西備後",坂崎:"石見",堀尾:"出雲 伯耆",因州池田:"因幡 但馬",池田:"備中 備前 淡路",播州池田:"東播磨 西播磨",山内:"東土佐 西土佐",三河加藤:"伊予",生駒:"讃岐",蜂須賀:"阿波",京極:"若狭 丹後",小出:"和泉 河内",浅野:"南紀伊 北紀伊",豊臣:"南摂津 北摂津 北大和",藤堂:"伊賀 南伊勢",金森:"飛騨",前田:"加賀 能登 東越中 西越中",真田:"上田 北上野",丹羽:"南常陸",蒲生:"岩代",相馬:"磐城",上杉:"南羽前",最上:"北羽前 庄内",伊達:"南陸前 北陸前",佐竹:"羽後",津軽:"陸奥",南部:"陸中",島津:"薩摩 大隅 種子島",伊東:"南日向",加藤:"北肥後",鍋島:"肥前"};
-  const osakaProfiles179={森:["森忠政","従四位下"],中川:["中川久盛","従五位下"],相良:["相良頼房","従五位下"],細川:["細川忠興","従四位下"],黒田:["黒田長政","従四位下"],毛利:["毛利秀就","従四位下"],福島:["福島正則","従四位下"],坂崎:["坂崎直盛","従五位下"],堀尾:["堀尾忠晴","従五位下"],因州池田:["池田長吉","従五位下"],池田:["池田忠雄","従四位下"],播州池田:["池田利隆","従四位下"],山内:["山内忠義","従四位下"],三河加藤:["加藤嘉明","従五位下"],生駒:["生駒正俊","従五位下"],蜂須賀:["蜂須賀至鎮","従四位下"],京極:["京極忠高","従四位下"],小出:["小出吉英","従五位下"],浅野:["浅野長晟","従五位下"],豊臣:["豊臣秀頼","正二位","右大臣"],藤堂:["藤堂高虎","従四位下"],金森:["金森可重","従五位下"],前田:["前田利常","従三位","参議"],真田:["真田信之","従五位下"],丹羽:["丹羽長重","従五位下"],蒲生:["蒲生忠郷","従四位下"],相馬:["相馬利胤","従五位下"],上杉:["上杉景勝","従三位","権中納言"],最上:["最上家親","従四位下"],伊達:["伊達政宗","従三位","権中納言"],佐竹:["佐竹義宣","従四位下"],津軽:["津軽信枚","従五位下"],南部:["南部利直","従五位下"],島津:["島津家久","従四位下"],伊東:["伊東祐慶","従五位下"],加藤:["加藤忠広","従五位下"],鍋島:["鍋島勝茂","従四位下"],徳川:["徳川秀忠","正二位","内大臣"],松平忠輝:["松平忠輝","従四位下"],長曾我部:["長曾我部盛親","従五位下"],真田幸昌:["真田幸昌","なし"],安芸徳川:["徳川忠光","従二位","権大納言"],田中:["田中忠政","従五位下"]};
+  const osakaProfiles179={森:["森忠政","従四位下"],中川:["中川久盛","従五位下"],相良:["相良頼房","従五位下"],細川:["細川忠興","従四位下"],黒田:["黒田長政","従四位下"],毛利:["毛利秀就","従四位下","侍従"],福島:["福島正則","従四位下"],坂崎:["坂崎直盛","従五位下"],堀尾:["堀尾忠晴","従五位下"],因州池田:["池田長幸","従五位下"],池田:["池田忠雄","従四位下"],播州池田:["池田利隆","従四位下"],山内:["山内忠義","従四位下"],三河加藤:["加藤嘉明","従五位下"],生駒:["生駒正俊","従五位下"],蜂須賀:["蜂須賀至鎮","従四位下"],京極:["京極忠高","従四位下"],小出:["小出吉英","従五位下"],浅野:["浅野長晟","従五位下"],豊臣:["豊臣秀頼","正二位","右大臣"],藤堂:["藤堂高虎","従四位下"],金森:["金森可重","従五位下"],前田:["前田利常","従四位下","左近衛権少将"],真田:["真田信之","従五位下"],丹羽:["丹羽長重","従五位下"],蒲生:["蒲生忠郷","従四位下"],相馬:["相馬利胤","従五位下"],上杉:["上杉景勝","従三位","権中納言"],最上:["最上家親","従四位下"],伊達:["伊達政宗","従四位下"],佐竹:["佐竹義宣","従四位下"],津軽:["津軽信枚","従五位下"],南部:["南部利直","従五位下"],島津:["島津家久","従四位下"],伊東:["伊東祐慶","従五位下"],加藤:["加藤忠広","従五位下"],鍋島:["鍋島勝茂","従四位下"],徳川:["徳川秀忠","正二位","内大臣"],松平忠輝:["松平忠輝","従四位下"],長曾我部:["長曾我部盛親","従五位下"],真田幸昌:["真田幸昌","なし"],安芸徳川:["徳川忠光","従二位","権大納言"],田中:["田中忠政","従五位下"]};
   for(const [i,[n,v]] of Object.entries(osakaProfiles179).entries()){const c=n+"家";if(!DAIMYO_INFO[c])DAIMYO_INFO[c]={leader:v[0],advisor:"筆頭家老",style:"領国の維持を図る。"};if(!CLAN_COLORS[c])CLAN_COLORS[c]="#"+((0x638b75+i*0x172931)&0xffffff).toString(16).padStart(6,"0");}
   function profile179(st,n){const c=n+"家",v=osakaProfiles179[n];DAIMYO_INFO[c].leader=v[0];st.titles[c]={rank:v[1],post:n==="徳川"?"征夷大将軍":"なし",courtOffice:v[2]||"なし"};}
   function osakaStart179(st){if(alive(st,"大浦家"))renameClanState(st,"大浦家","津軽家");redivide1582(st);st.year=1615;st.month=5;st.eraLabel="1615年5月 大坂夏の陣";st.camps163=null;st.osaka179=true;st.relations={};st.attitudes={};st.overlords={};st.vassalSince={};st.treatyEnds={};st.declaredWar={};st.goodwill={};for(const p of Object.values(st.provinces))p.owner="徳川家";for(const [n,ns] of Object.entries(osaka179))give(st,n+"家",...ns.split(" "));st.titles={};const cs=[...new Set(Object.values(st.provinces).map(p=>p.owner))];for(const c of cs)profile179(st,c.slice(0,-1));for(const a of cs)for(const b of cs)if(a<b){if(a==="豊臣家"||b==="豊臣家")setRelation(st,a,b,"敵対");else if(a==="徳川家"||b==="徳川家"||clansAdjacent(st,a,b))timedAlliance(st,a,b,36);}initArmies(st);}
@@ -1517,7 +1634,7 @@
   for(const [c,advisor] of Object.entries(EXTRA_ADVISORS))if(DAIMYO_INFO[c]&& (DAIMYO_INFO[c].advisor==="筆頭家老"||c==="十河家"))DAIMYO_INFO[c].advisor=advisor;
   CLAN_COLORS["秋月家"]??="#8e795c";DAIMYO_INFO["秋月家"]??={leader:"秋月種長",advisor:"筆頭家老",style:"領国の維持を図る。"};
   const BASE_PROFILES=JSON.parse(JSON.stringify(DAIMYO_INFO));
-  const marks236={"1587":{"豊臣家":"★","島津家":"★","北条家":"★","伊達家":"★ ★"},"1590":{"豊臣家":"★","徳川家":"★","伊達家":"★ ★","北条家":"★ ★","真田家":"★ ★ ★"},"1584":{"島津家":"★ ★","北条家":"★ ★","羽柴家":"★","徳川家":"★"},"1560": {"織田家": "★ ★", "尼子家": "★ ★", "島津家": "★ ★", "今川家": "?", "大友家": "★", "毛利家": "★", "三好家": "★", "長宗我部家": "★ ★ ★"}, "1567": {"毛利家": "★", "上杉家": "★", "織田家": "★", "三好家": "★ ★", "徳川家": "★ ★", "長宗我部家": "★ ★ ★"}, "1572": {"織田家": "★", "武田家": "★", "足利家": "★ ★", "徳川家": "★ ★ ★"}, "1575": {"織田家": "★", "武田家": "★", "島津家": "★ ★", "北条家": "★ ★", "足利家": "★ ★ ★"}, "1577": {"織田家": "★", "上杉家": "★", "長宗我部家": "★ ★", "伊達家": "★ ★"}, "1582": {"羽柴家": "★", "徳川家": "★", "龍造寺家": "★ ★", "長宗我部家": "★ ★", "明智家": "★ ★", "柴田家": "★ ★", "上杉家": "★ ★", "真田家": "★ ★ ★"}, "1600": {"豊臣家": "★", "徳川家": "★", "毛利家": "★", "上杉家": "★ ★", "伊達家": "★ ★", "真田家": "★ ★ ★", "黒田家": "★ ★"}, "1615": {"徳川家": "★", "豊臣家": "★ ★"}, "1616": {"毛利家": "★", "豊臣家": "★", "上杉家": "★", "真田家": "★ ★"}};
+  const marks236={"1587":{"豊臣家":"★","島津家":"★","北条家":"★","伊達家":"★ ★"},"1590":{"豊臣家":"★","徳川家":"★","伊達家":"★ ★","北条家":"★ ★","真田家":"★ ★ ★","黒田家":"★ ★ ★"},"1584":{"島津家":"★ ★","北条家":"★ ★","羽柴家":"★","徳川家":"★"},"1560": {"織田家": "★ ★", "尼子家": "★ ★", "島津家": "★ ★", "今川家": "?", "大友家": "★", "毛利家": "★", "三好家": "★", "長宗我部家": "★ ★ ★"}, "1567": {"毛利家": "★", "上杉家": "★", "織田家": "★", "三好家": "★ ★", "徳川家": "★ ★", "長宗我部家": "★ ★ ★"}, "1572": {"織田家": "★", "武田家": "★", "足利家": "★ ★", "徳川家": "★ ★ ★"}, "1575": {"織田家": "★", "武田家": "★", "島津家": "★ ★", "北条家": "★ ★", "足利家": "★ ★ ★"}, "1577": {"織田家": "★", "上杉家": "★", "長宗我部家": "★ ★", "伊達家": "★ ★"}, "1582": {"羽柴家": "★", "徳川家": "★", "龍造寺家": "★ ★", "長宗我部家": "★ ★", "明智家": "★ ★", "柴田家": "★ ★", "上杉家": "★ ★", "真田家": "★ ★ ★"}, "1600": {"豊臣家": "★", "徳川家": "★", "毛利家": "★", "上杉家": "★ ★", "伊達家": "★ ★", "真田家": "★ ★ ★", "黒田家": "★ ★"}, "1615": {"徳川家": "★", "豊臣家": "★ ★"}, "1616": {"毛利家": "★", "豊臣家": "★", "上杉家": "★", "真田家": "★ ★"}};
   const SCENARIOS=[[1560,4,"桶狭間の戦い"],[1567,8,"天下布武"],[1572,12,"三方ヶ原の戦い"],[1575,4,"長篠設楽原の戦い"],[1577,8,"手取川の戦い"],[1582,6,"本能寺の変"],[1584,3,"小牧・長久手の戦い"],[1587,3,"九州征伐"],[1590,2,"天下無事ならず（仮想）"],[1600,6,"関ヶ原の戦い"],[1615,5,"大坂夏の陣"]];
   let scenario=SCENARIOS[0];
   function recordHistoricalClans(st){
@@ -1568,7 +1685,7 @@
     }finally{for(const k of Object.keys(DAIMYO_INFO))if(!(k in profiles))delete DAIMYO_INFO[k];Object.assign(DAIMYO_INFO,profiles);for(const k of Object.keys(CLAN_COLORS))if(!(k in colors))delete CLAN_COLORS[k];Object.assign(CLAN_COLORS,colors);}
     st.disabledHistorical=off;
   }
-  function scenarioState(clan){if(clan==="長尾家")clan="上杉家";Object.assign(DAIMYO_INFO,JSON.parse(JSON.stringify(BASE_PROFILES)));const st=createInitialState(clan);splitShinano245(st);recordHistoricalClans(st);vassal(st,"波多野家","三好家");const replay241=scenario[0]>1582&&scenario[0]<1600;let split241=false;for(const ev of HISTORICAL_EVENTS){if(ev.year*12+ev.month>(scenario[0]===1616?1600*12+9:scenario[0]*12+scenario[1]))break;if(scenario[0]===1582&&["ev_honnoji_1582","ev_yamazaki94"].includes(ev.id))continue;if(replay241&&!split241&&ev.year*12+ev.month>=1582*12+6){st.year=1582;st.month=6;expireTreaties(st);split94(st,true);ally94(st,"上杉家","伊達家",24);give(st,"北条家","南下総");st.titles["毛利家"].post="副将軍";st.triggeredEvents.push("ev_honnoji_1582");recordHistoricalClans(st);split241=true;}if(replay241&&ev.id==="ev_honnoji_1582")continue;st.year=ev.year;st.month=ev.month;expireTreaties(st);if(ev.checkOccurrence(st).occurred){st.triggeredEvents.push(ev.id);ev.applyEffect(st);recordHistoricalClans(st);}}st.year=scenario[0];st.month=scenario[1];expireTreaties(st);if(scenario[0]===1582){split94(st,true);ally94(st,"上杉家","伊達家",24);give(st,"北条家","南下総");st.triggeredEvents.push("ev_honnoji_1582");}else if(scenario[0]===1616)moriStart183(st);else if(scenario[0]===1615)osakaStart179(st);else if(scenario[0]<1600&&!replay241)scenarioAdjust(st);if(scenario[0]===1584){for(const [a,b,n] of [["毛利家","羽柴家",120],["毛利家","足利家",120],["織田家","徳川家",120],["上杉家","伊達家",24]])if(alive(st,a)&&alive(st,b))alliance233(st,a,b,n);setRelation(st,"織田家","羽柴家","中立");}if(scenario[0]===1587){for(const [a,b] of [["毛利家","豊臣家"],["豊臣家","徳川家"],["毛利家","足利家"]])if(alive(st,a)&&alive(st,b))alliance233(st,a,b,120);sub94(st,"大友家","豊臣家");}if(scenario[0]===1590){const clans=Object.keys(st.relations);for(let i=0;i<clans.length;i++)for(let j=i+1;j<clans.length;j++)setRelation(st,clans[i],clans[j],"中立");st.overlords={};st.vassalSince={};st.treatyEnds={};st.declaredWar={};st.goodwill={};st.goodwillPlans={};}if(scenario[0]===1590){st.kanpaku241=true;st.altRoute233="天下無事ならず";if(alive(st,"豊臣家")){DAIMYO_INFO["豊臣家"].leader="豊臣秀次";if(st.titles["豊臣家"])st.titles["豊臣家"].courtOffice="なし";}}if([1584,1587,1590].includes(scenario[0])){give(st,"織田家","北伊勢");if(scenario[0]===1590){for(const [n,c] of Object.entries({南日向:"伊東",北日向:"秋月",南肥後:"小西",北肥後:"加藤",筑後:"立花",肥前:"黒田",伊予:"福島",讃岐:"生駒",阿波:"蜂須賀",南伊勢:"蒲生",越前:"堀",飛騨:"金森",松本:"徳川",南上野:"真田",伊豆:"徳川"}))give(st,c+"家",n);for(const [a,b] of [["真田","伊達"],["真田","上杉"],["伊達","上杉"]])alliance233(st,a+"家",b+"家",24);for(const c of ["宇喜多","細川","小西","加藤","立花","福島","生駒","蜂須賀","蒲生","堀","金森","池田"])if(alive(st,c+"家"))alliance233(st,"豊臣家",c+"家",12);sub94(st,"小早川家","毛利家");}const y=scenario[0];const ranks={毛利:y===1584?"従四位下":"従三位",徳川:y===1584?"従四位下":"正三位",羽柴:"従四位下",豊臣:y===1590?"従三位":"従一位",上杉:y===1584?"従五位下":"従四位下",伊達:y===1590?"従五位下":"なし",北条:"従四位下",島津:"従四位下",真田:y===1590?"従五位下":"なし",織田:"従三位",宇喜多:y===1584?"なし":"従四位下",細川:"従五位下",前田:y===1584?"従五位下":"従四位下",小早川:y===1584?"従五位下":"従四位下",小西:"従五位下",加藤:"従五位下",立花:"従五位下",福島:"従五位下",生駒:"従五位下",蜂須賀:"従五位下",蒲生:"従四位下",堀:"従五位下",金森:"従五位下",池田:"従五位下",黒田:"従五位下",伊東:"従五位下"};for(const [n,r] of Object.entries(ranks)){const c=n+"家";if(alive(st,c)){st.titles[c]??={post:"なし"};st.titles[c].rank=r;}}if(y>=1587&&alive(st,"徳川家"))st.titles["徳川家"].courtOffice="権大納言";if(y===1590&&alive(st,"豊臣家"))st.titles["豊臣家"].courtOffice="なし";}if(scenario[0]>=1575&&scenario[0]<1600)st.titles["毛利家"].post="副将軍";recordHistoricalClans(st);st.vassalSince={};for(const [c,l] of Object.entries(st.overlords))st.vassalSince[c]={lord:l,since:monthIndex(st)};st.eraLabel=`${st.year}年${st.month}月 ${scenario[2]}`;const k=Object.values(st.provinces).filter(p=>p.owner===clan).reduce((a,p)=>a+p.kokudaka,0);st.gold=initialGold(st,clan);st.troops=Math.floor(k*0.025);st.stories=[{id:"scenario",year:st.year,month:st.month,eraLabel:st.eraLabel,title:clan+"の船出",body:st.eraLabel+"。新たな戦国の歴史を刻む。"}];const prof=clan==="毛利家"?{...DAIMYO_INFO[clan],advisor:st.year>=1593?"福原広俊":"福原貞俊"}:clan==="三好家"&&st.triggeredEvents.includes("ev_miyoshi_death_1564")?{...DAIMYO_INFO[clan],leader:"三好義継"}:DAIMYO_INFO[clan]||getDaimyoProfile(clan);st.chats={[prof.advisor]:[{sender:prof.advisor,isMe:false,text:prof.leader+"様、何なりとお申し付けください。"}]};if(scenario[0]===1560){renameClanState(st,"上杉家","長尾家");if(st.playerClan==="長尾家")st.chats={[prof.advisor]:[{sender:prof.advisor,isMe:false,text:"長尾景虎様、何なりとお申し付けください。"}]};}normalizeTitles245(st);st.gold=initialGold(st,st.playerClan);st.regionalPools={};initArmies(st);st.live194=true;st.limitExempt194=armyKoku(st,st.playerClan)<100000||Object.values(st.provinces).filter(p=>p.owner===st.playerClan).length<=2;st.defenseExempt228=st.limitExempt194&&armyKoku(st,st.playerClan)<1000000;st.smallClanBonus=armyKoku(st,st.playerClan)<100000;st.goodwillDiscount209=st.smallClanBonus;adjacency233(st);st.initialKoku233=Object.fromEntries(Object.keys(st.relations).map(c=>[c,armyKoku(st,c)]));if(monthIndex(st)<1573*12+7&&alive(st,"武田家")&&alive(st,"本願寺家"))alliance233(st,"武田家","本願寺家",24);if(scenario[0]===1575&&alive(st,"足利家")&&alive(st,"毛利家"))alliance233(st,"足利家","毛利家",120);normalizeTitles245(st);ensureGoodwill245(st);initCause245(st);return st;}
+  function scenarioState(clan){if(clan==="長尾家")clan="上杉家";Object.assign(DAIMYO_INFO,JSON.parse(JSON.stringify(BASE_PROFILES)));const st=createInitialState(clan);splitShinano245(st);recordHistoricalClans(st);vassal(st,"波多野家","三好家");const replay241=scenario[0]>1582&&scenario[0]<1600;let split241=false;for(const ev of HISTORICAL_EVENTS){if(ev.year*12+ev.month>(scenario[0]===1616?1600*12+9:scenario[0]*12+scenario[1]))break;if(scenario[0]===1582&&["ev_honnoji_1582","ev_yamazaki94"].includes(ev.id))continue;if(replay241&&!split241&&ev.year*12+ev.month>=1582*12+6){st.year=1582;st.month=6;expireTreaties(st);split94(st,true);ally94(st,"上杉家","伊達家",24);give(st,"北条家","南下総");st.titles["毛利家"].post="副将軍";st.triggeredEvents.push("ev_honnoji_1582");recordHistoricalClans(st);split241=true;}if(replay241&&ev.id==="ev_honnoji_1582")continue;st.year=ev.year;st.month=ev.month;expireTreaties(st);if(ev.checkOccurrence(st).occurred){st.triggeredEvents.push(ev.id);ev.applyEffect(st);recordHistoricalClans(st);}}st.year=scenario[0];st.month=scenario[1];expireTreaties(st);if(scenario[0]===1582){split94(st,true);ally94(st,"上杉家","伊達家",24);give(st,"北条家","南下総");st.triggeredEvents.push("ev_honnoji_1582");}else if(scenario[0]===1616)moriStart183(st);else if(scenario[0]===1615)osakaStart179(st);else if(scenario[0]<1600&&!replay241)scenarioAdjust(st);if(scenario[0]===1584){for(const [a,b,n] of [["毛利家","羽柴家",120],["毛利家","足利家",120],["織田家","徳川家",120],["上杉家","伊達家",24]])if(alive(st,a)&&alive(st,b))alliance233(st,a,b,n);setRelation(st,"織田家","羽柴家","中立");}if(scenario[0]===1587){for(const [a,b] of [["毛利家","豊臣家"],["豊臣家","徳川家"],["毛利家","足利家"]])if(alive(st,a)&&alive(st,b))alliance233(st,a,b,120);sub94(st,"大友家","豊臣家");}if(scenario[0]===1590){const clans=Object.keys(st.relations);for(let i=0;i<clans.length;i++)for(let j=i+1;j<clans.length;j++)setRelation(st,clans[i],clans[j],"中立");st.overlords={};st.vassalSince={};st.treatyEnds={};st.declaredWar={};st.goodwill={};st.goodwillPlans={};}if(scenario[0]===1590){st.kanpaku241=true;st.altRoute233="天下無事ならず";if(alive(st,"豊臣家")){DAIMYO_INFO["豊臣家"].leader="豊臣秀次";if(st.titles["豊臣家"])st.titles["豊臣家"].courtOffice="なし";}}if([1584,1587,1590].includes(scenario[0])){give(st,"織田家","北伊勢");if(scenario[0]===1590){for(const [n,c] of Object.entries({南日向:"伊東",北日向:"秋月",南肥後:"小西",北肥後:"加藤",筑後:"立花",肥前:"黒田",豊前:"黒田",伊予:"福島",讃岐:"生駒",阿波:"蜂須賀",南伊勢:"蒲生",越前:"堀",飛騨:"金森",松本:"徳川",南上野:"真田",伊豆:"徳川"}))give(st,c+"家",n);for(const [a,b] of [["真田","伊達"],["真田","上杉"],["伊達","上杉"]])alliance233(st,a+"家",b+"家",24);for(const c of ["宇喜多","細川","小西","加藤","立花","福島","生駒","蜂須賀","蒲生","堀","金森","池田"])if(alive(st,c+"家"))alliance233(st,"豊臣家",c+"家",12);sub94(st,"小早川家","毛利家");}const y=scenario[0];const ranks={毛利:y===1584?"従四位下":"従三位",徳川:y===1584?"従四位下":"正三位",羽柴:"従四位下",豊臣:"従一位",上杉:y===1584?"従五位下":"従四位下",伊達:y===1590?"従五位下":"なし",北条:"従四位下",島津:"従四位下",真田:y===1590?"従五位下":"なし",織田:"従三位",宇喜多:y===1584?"なし":"従四位下",細川:"従五位下",前田:y===1584?"従五位下":"従四位下",小早川:y===1584?"従五位下":"従四位下",小西:"従五位下",加藤:"従五位下",立花:"従五位下",福島:"従五位下",生駒:"従五位下",蜂須賀:"従五位下",蒲生:"従四位下",堀:"従五位下",金森:"従五位下",池田:"従五位下",黒田:"従五位下",伊東:"従五位下"};for(const [n,r] of Object.entries(ranks)){const c=n+"家";if(alive(st,c)){st.titles[c]??={post:"なし"};st.titles[c].rank=r;}}if(y>=1587&&alive(st,"徳川家"))st.titles["徳川家"].courtOffice="権大納言";if(y===1590&&alive(st,"豊臣家"))st.titles["豊臣家"].courtOffice="関白";}if(scenario[0]>=1575&&scenario[0]<1600)st.titles["毛利家"].post="副将軍";startingProfiles250(st);recordHistoricalClans(st);st.vassalSince={};for(const [c,l] of Object.entries(st.overlords))st.vassalSince[c]={lord:l,since:monthIndex(st)};st.eraLabel=`${st.year}年${st.month}月 ${scenario[2]}`;const k=Object.values(st.provinces).filter(p=>p.owner===clan).reduce((a,p)=>a+p.kokudaka,0);st.gold=initialGold(st,clan);st.troops=Math.floor(k*0.025);st.stories=[{id:"scenario",year:st.year,month:st.month,eraLabel:st.eraLabel,title:clan+"の船出",body:st.eraLabel+"。新たな戦国の歴史を刻む。"}];const prof=profileAt250(st,clan);st.chats={[prof.advisor]:[{sender:prof.advisor,isMe:false,text:prof.leader+"様、何なりとお申し付けください。"}]};if(scenario[0]===1560){renameClanState(st,"上杉家","長尾家");if(st.playerClan==="長尾家")st.chats={[prof.advisor]:[{sender:prof.advisor,isMe:false,text:"長尾景虎様、何なりとお申し付けください。"}]};}normalizeTitles245(st);st.gold=initialGold(st,st.playerClan);st.regionalPools={};initArmies(st);st.live194=true;st.limitExempt194=armyKoku(st,st.playerClan)<100000||Object.values(st.provinces).filter(p=>p.owner===st.playerClan).length<=2;st.defenseExempt228=st.limitExempt194&&armyKoku(st,st.playerClan)<1000000;st.smallClanBonus=armyKoku(st,st.playerClan)<100000;st.goodwillDiscount209=st.smallClanBonus;adjacency233(st);st.initialKoku233=Object.fromEntries(Object.keys(st.relations).map(c=>[c,armyKoku(st,c)]));if(monthIndex(st)<1573*12+7&&alive(st,"武田家")&&alive(st,"本願寺家"))alliance233(st,"武田家","本願寺家",24);if(scenario[0]===1575&&alive(st,"足利家")&&alive(st,"毛利家"))alliance233(st,"足利家","毛利家",120);normalizeTitles245(st);ensureGoodwill245(st);initCause245(st);return st;}
   // =========================================================================
   // 4. 白地図（線画）と、事前に切り出した国領域データの読込
   // =========================================================================
@@ -1985,7 +2102,8 @@
     const me=choosingClan?null:gameState.playerClan;
     const sekiSelection=false;
     const owners=[...new Set(Object.values(gameState.provinces).map(p=>p.owner))];
-    const colorFor=c=>(choosingClan?(sekiSelection?"#000000":null):c===me?"#1565d8":protectedRelation(me,c)?(effectiveRelation(gameState,me,c)==="停戦"?"#e5b500":"#16803b"):hostileOrWar(me,c)?"#d71920":null);
+    const bishamontenTarget249=me&&causeActive245(gameState,"毘沙門天の導き")?gameState.cause245.target:null;
+    const colorFor=c=>c===bishamontenTarget249?"#ffffff":(choosingClan?(sekiSelection?"#000000":null):c===me?"#1565d8":protectedRelation(me,c)?(effectiveRelation(gameState,me,c)==="停戦"?"#e5b500":"#16803b"):hostileOrWar(me,c)?"#d71920":null);
     const ids=new Uint8Array(PROVINCE_DEFS.length+1);
     PROVINCE_DEFS.forEach((d,i)=>{ids[i+1]=owners.indexOf(gameState.provinces[d.id]?.owner)+1;});
     const mask=new Uint8Array(N);
@@ -2316,6 +2434,10 @@
     const isOwn = prov.owner === gameState.playerClan;
 
     document.getElementById("pop-prov-name").textContent = prov.owner;
+    const courtButton=document.getElementById("pop-court-btn");
+    courtButton.hidden=!isOwn;
+    courtButton.disabled=aiBusy;
+    courtButton.onclick=()=>{if(!isOwn||aiBusy)return;pop.style.display="none";openCourt248();};
     const fields = diplomacyDisplay(prov.owner);
     if(!isOwn)fields.push(`外交態度：${attitude(gameState,prov.owner,gameState.playerClan)}`,`親善値：${goodwill(gameState,gameState.playerClan,prov.owner)}/100`);
     const aid = isOwn ? (gameState.aid||0) : 0;
@@ -2350,7 +2472,6 @@
       });
     }
     if(isOwn){
-    addBtn("朝廷", "", aiBusy, () => openCourt248());
     addBtn(prov.castle>=100?"防御(最大)":"防御", "", prov.castle>=100||used194(prov,"defense"), () => openDefense(provId,clientX,clientY));
     addBtn("購入", "", used194(prov,"recruit")||armyRegions(gameState,gameState.playerClan).some(g=>g.provs.includes(prov)&&g.n>=regionalCap(gameState,gameState.playerClan,g.koku)), () => openRecruitment(provId));
     addBtn(prov.kokudaka>=developmentCap(prov)?"開発(最大)":"開発", "", prov.kokudaka>=developmentCap(prov)||used194(prov,"development"), () => openDevelopment(provId));
@@ -2764,9 +2885,23 @@
     }
     releaseOutgrownVassals(st,logs);
   }
-  function runOtherAiActions(aiLogs,choice) {
+  // v250: Until the next visible historical event, only allow independent wars
+  // if that next event is OFF. A distant disabled event does not unlock wars early.
+  function npcWarPaused249(st){
+    const now=monthIndex(st);
+    const next=HISTORICAL_EVENTS.filter(ev=>{
+      const date=ev.year*12+ev.month;
+      return !hiddenHistorical233(st,ev)&&!st.triggeredEvents.includes(ev.id)&&
+        !st.skippedHistorical?.includes(ev.id)&&
+        (date>now||(ev.id==="ev_yamazaki94"&&date===now));
+    });
+    if(!next.length)return false;
+    const earliest=Math.min(...next.map(ev=>ev.year*12+ev.month));
+    return next.some(ev=>ev.year*12+ev.month===earliest&&!historicalDisabled(st,ev));
+  }
+  function runOtherAiActions(aiLogs,choice,paused=npcWarPaused249(gameState)) {
     const st=gameState,me=st.playerClan;
-    if(!st.altRoute233&&!st.fiction179&&!st.mori183&&!st.josui193&&!(st.disabledHistorical||[]).length&&!(st.skippedHistorical||[]).includes("ev_yamazaki94"))return;
+    if(paused)return;
     const owners=[...new Set(Object.values(st.provinces).map(p=>p.owner))].filter(c=>c!==me);
     // Keep one attack per active NPC, rotate the starting actor each month.
     const offset=monthIndex(st)%Math.max(1,owners.length);
@@ -2878,6 +3013,7 @@
     if(aiBusy||gameState.endingKind||document.getElementById("ending-dialog"))return; setBusy(true);
     try {
     failedAttack224=[];
+    const npcWarPausedThisTurn249=npcWarPaused249(gameState);
     let before = gameState.advisorBaseline || advisorSnapshot();
     let actionLogs = [];
     pushUndo();
@@ -2956,8 +3092,8 @@
 
     const aiLogs = [];
     let choice=null;
-    if(localAI){const raw=await askLocal("戦国ゲームのNPC戦略を決めよ。現状="+aiContext()+"。プレイヤー以外の実在勢力を一つ選び、行動を同盟・侵攻・待機から選択。相手は隣接勢力とし、侵攻は盟約相手を除く。targetに相手の正式勢力名を指定。JSONのみ: {\"actor\":\"勢力名\",\"action\":\"同盟\",\"target\":\"相手勢力名\"}。領土や数値は変更しない。");try{choice=JSON.parse(raw?.replace(/^```(?:json)?\s*|\s*```$/g,"")||"null");}catch(e){}}
-    if(!gameState.endingKind)runOtherAiActions(aiLogs,choice);
+    if(localAI&&!npcWarPausedThisTurn249){const raw=await askLocal("戦国ゲームのNPC戦略を決めよ。現状="+aiContext()+"。プレイヤー以外の実在勢力を一つ選び、行動を同盟・侵攻・待機から選択。相手は隣接勢力とし、侵攻は盟約相手を除く。targetに相手の正式勢力名を指定。JSONのみ: {\"actor\":\"勢力名\",\"action\":\"同盟\",\"target\":\"相手勢力名\"}。領土や数値は変更しない。");try{choice=JSON.parse(raw?.replace(/^```(?:json)?\s*|\s*```$/g,"")||"null");}catch(e){}}
+    if(!gameState.endingKind)runOtherAiActions(aiLogs,choice,npcWarPausedThisTurn249);
     releaseOutgrownVassals(gameState,aiLogs);
     if (aiLogs.length > 0) {
       paragraphs.push(`【諸国の動向】\n${aiLogs.join("\n")}`);
@@ -3649,7 +3785,7 @@
   }
   function causeActive245(st,name){return st.cause245?.active===name&&(unique245(st)?.[0]===name||name==="region"||name==="national");}
   function normalizeTitles245(st){
-    const fallen=!alive(st,"足利家");for(const t of Object.values(st.titles||{})){if(t.rank==="正一位")t.rank="従一位";if(fallen)t.post="なし";}
+    const fallen=!alive(st,"足利家");for(const [c,t] of Object.entries(st.titles||{})){if(t.rank==="正一位")t.rank="従一位";if(fallen&&!(c!=="足利家"&&t.post==="征夷大将軍"&&alive(st,c)))t.post="なし";}
   }
   function ensureGoodwill245(st){
     // Preserve marriage dates; never start paid diplomacy automatically.
@@ -3762,7 +3898,7 @@
     d.addEventListener("close",()=>d.remove());document.body.append(d);draw();d.showModal();
   }
 
-  // v248: court installment payments, shogunate offices and neutral-clan donations.
+  // v250: court installment payments, shogunate offices and neutral-clan donations.
   function currentRankIndex248(st){
     const rank=st.titles[st.playerClan]?.rank||"なし";
     const aliases={"従四位":"従四位下","従五位":"従五位下","正五位":"正五位下","正四位":"正四位下","従五位上":"従五位下","正五位上":"正五位下","正一位":"従一位"};
@@ -4028,7 +4164,7 @@
     syncAllUI();
     fitMapToStage();
     const opts=document.getElementById("scenario-options");for(const sc of SCENARIOS){const b=document.createElement("button");b.className="rec-chip"+(sc===scenario?" active":"");b.style.padding="18px";b.innerHTML=`<strong>${sc[0]}年${sc[1]}月</strong><br>${sc[2]}`;b.onclick=()=>{scenario=sc;for(const x of opts.children)x.classList.remove("active");b.classList.add("active");};opts.appendChild(b);}
-    document.getElementById("scenario-confirm").onclick=()=>{document.querySelector(".header-title").textContent=`日本戦国シミュレーター ${scenario[0]} v248`;document.title=`日本戦国シミュレーター ${scenario[0]} v248`;gameState=scenarioState("上杉家");choosingClan=true;selectedClanCandidate=null;selectedProvinceId=null;undoStack=[];storyEntryIndex=0;activeChatTarget=null;currentLeftTab="story";setActiveDockTab("story");syncAllUI();document.getElementById("scenario-picker").style.display="none";};
+    document.getElementById("scenario-confirm").onclick=()=>{document.querySelector(".header-title").textContent=`日本戦国シミュレーター ${scenario[0]} v250`;document.title=`日本戦国シミュレーター ${scenario[0]} v250`;gameState=scenarioState("上杉家");choosingClan=true;selectedClanCandidate=null;selectedProvinceId=null;undoStack=[];storyEntryIndex=0;activeChatTarget=null;currentLeftTab="story";setActiveDockTab("story");syncAllUI();document.getElementById("scenario-picker").style.display="none";};
   }).catch(err => console.error("地図の初期化に失敗", err));
 })();
 </script>
