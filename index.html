@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#242d29"><title>日本戦国シミュレーター 群雄政略編 v309</title><!-- 地図出典: CODH 旧国・旧郡境界データセット https://geoshape.ex.nii.ac.jp/kg/ (CC BY-NC 4.0 https://creativecommons.org/licenses/by-nc/4.0/)。境界データからゲーム用城域を作成。 --><style>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#242d29"><title>日本戦国シミュレーター 群雄政略編 v311</title><!-- 地図出典: CODH 旧国・旧郡境界データセット https://geoshape.ex.nii.ac.jp/kg/ (CC BY-NC 4.0 https://creativecommons.org/licenses/by-nc/4.0/)。境界データからゲーム用城域を作成。 --><style>
 :root{--ink:#29352e;--ivory:#f5f1e7;--paper:#fffdf7;--line:#cec8b9;--accent:#a54e36;--sea:#dce7e6;--dark:#293b33}*{box-sizing:border-box}html,body{height:100%;margin:0;background:var(--ivory);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;font-size:14px;-webkit-text-size-adjust:100%;overscroll-behavior:none}body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}button,select,input{font:inherit;color:inherit}button,select{min-height:34px}button{border:1px solid #c8c1b2;background:#faf7ed;border-radius:5px;padding:6px 10px;cursor:pointer;touch-action:manipulation}button:hover:not(:disabled){background:#e8eee4}button:disabled{opacity:.4;cursor:not-allowed}button.primary{background:#3b5a47;color:white;border-color:#3b5a47}button.danger{background:#9c4736;color:white;border-color:#9c4736}button.active{background:#334538;color:#fff}input[type=range]{accent-color:#607c63}select{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:3px 7px}header{background:#263b31;color:#f9f5e9;display:flex;align-items:center;gap:10px;padding:8px 12px;flex-wrap:wrap;min-height:52px;z-index:5}header h1{margin:0;font-size:16px;font-weight:700;white-space:nowrap}header button{background:#40564a;border-color:#6a7d6e;color:#fff;min-height:29px}header button:hover:not(:disabled){background:#5b7263}.metrics{display:flex;gap:14px;flex:1;flex-wrap:wrap;align-items:center;font-variant-numeric:tabular-nums}.metric small{display:block;font-size:10px;color:#d5dfd3}.metric b{font-size:13px;white-space:nowrap}.time-controls{display:flex;align-items:center;gap:5px;margin-left:auto}.time-controls b{white-space:nowrap}.layout{display:flex;flex:1;min-height:0;overflow:hidden}.map-wrap{position:relative;flex:1;min-width:0;overflow:hidden;background:var(--sea);isolation:isolate}canvas#map{width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas#map:active{cursor:grabbing}.map-actions{position:absolute;top:10px;left:10px;display:flex;flex-wrap:wrap;gap:5px;max-width:calc(100% - 20px);pointer-events:none}.map-actions button,.map-actions label{pointer-events:auto;background:#fffcf0de;border-color:#aeb9ad;font-size:12px}.map-actions label{padding:6px;border-radius:4px;align-self:center}.map-info{position:absolute;bottom:6px;left:8px;max-width:70%;font-size:10px;color:#42584e;background:#f4f6edd9;padding:4px 6px;border-radius:4px;pointer-events:none}.map-hint{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);padding:7px 12px;background:#253c32e9;color:#fff;font-size:12px;border-radius:5px;white-space:nowrap;max-width:96%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}.side{width:360px;max-width:43%;display:flex;flex-direction:column;background:var(--ivory);border-left:1px solid #b5bcae;min-height:0}.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);background:#e9e4d9;overflow-x:auto}.tabs button{flex:1;white-space:nowrap;border:0;border-radius:0;background:transparent;font-size:12px;min-height:42px;padding:6px 5px}.tabs button.active{color:#324c3b;background:#faf6eb;border-bottom:3px solid #527158}.content{overflow:auto;overscroll-behavior:contain;padding:13px;flex:1;min-height:0;scrollbar-width:thin}.content h2{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:22px;margin:0 0 5px}.content h3{font-size:14px;margin:16px 0 7px}.content p{line-height:1.5;margin:7px 0}.muted{color:#706e62;font-size:12px}.row{display:flex;align-items:center;gap:7px;justify-content:space-between;flex-wrap:wrap}.item{border:1px solid var(--line);background:var(--paper);border-radius:5px;padding:9px;margin:7px 0}.item button{font-size:12px}.item strong{font-size:13px}.statgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:10px 0}.stat{background:#e9eadf;padding:7px 9px;border:1px solid #d8d7ca;border-radius:4px;min-width:0}.stat small{display:block;color:#676b60;font-size:10px}.stat b{font-size:14px}.bar{height:6px;border-radius:4px;background:#dedbd0;overflow:hidden;margin:5px 0}.bar span{display:block;height:100%;background:#6c8a68}.actions{display:flex;gap:5px;flex-wrap:wrap;margin:9px 0}.actions button{flex:1;min-width:max-content;font-size:12px}.clan-list{display:grid;grid-template-columns:1fr 1fr;gap:5px}.clan-list button{text-align:left;padding:7px;min-width:0;font-size:12px;display:flex;align-items:center;gap:6px}.swatch{width:10px;height:10px;display:inline-block;flex:none;border:1px solid #4446;border-radius:50%}.badge{font-size:10px;background:#e0e4d6;border-radius:3px;padding:2px 5px;white-space:nowrap}.log{padding:7px 0;border-bottom:1px solid var(--line);font-size:12px;line-height:1.5}.log time{color:#797c6d;font-size:10px;display:block}.label{font-size:11px;color:#6b7062}.line{border-top:1px solid var(--line);margin:12px 0}.empty{padding:15px;color:#72786c;text-align:center}.field{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:7px 0}.field select{max-width:65%}.notice{border-left:3px solid #b1844c;background:#f4e8d2;padding:8px;font-size:12px;margin:8px 0}.choose-head{font-size:20px}.scenario-select{width:100%;margin:10px 0}.scroll-list{max-height:38vh;overflow:auto}.modal{position:fixed;inset:0;background:#18251fb0;display:none;align-items:center;justify-content:center;z-index:25;padding:10px}.modal.open{display:flex}.modal-inner{background:var(--paper);border:1px solid #a1a596;border-radius:9px;max-width:610px;width:100%;max-height:92%;overflow:auto;padding:16px;box-shadow:0 12px 45px #0005}.modal-inner h2{margin:0 0 10px;font-size:19px}.modal-inner table{width:100%;font-size:12px;border-collapse:collapse}.modal-inner td,.modal-inner th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}.modal-inner input[type=checkbox]{width:18px;height:18px;accent-color:#416e52}.warn{color:#a33d28}.footer-note{font-size:11px;color:#747369;line-height:1.5}.mobile-only{display:none}@media(max-width:800px){header{gap:5px;padding:5px 7px}header h1{font-size:12px}.metrics{gap:5px 8px}.metric small{font-size:8px}.metric b{font-size:10px}.time-controls{gap:3px}.time-controls button{padding:4px 6px;font-size:10px;min-height:26px}.time-controls b{font-size:11px}.side{width:43%;max-width:none}.content{padding:8px}.content h2{font-size:17px}.tabs button{font-size:10px;min-height:30px;padding:4px}.statgrid{gap:4px}.stat{padding:4px 5px}.stat b{font-size:12px}.stat small{font-size:9px}.item{padding:6px}.clan-list{grid-template-columns:1fr}.map-actions{top:5px;left:5px;gap:3px}.map-actions button{padding:3px 6px;min-height:28px}.map-actions label{font-size:10px}.map-info{font-size:8px}.map-hint{font-size:10px}}@media(max-width:540px) and (orientation:portrait){.layout{flex-direction:column}.side{width:100%;max-width:none;flex:0 0 47%;border-top:1px solid var(--line);border-left:0}.map-wrap{min-height:0}.content{padding:6px 10px}.clan-list{grid-template-columns:1fr 1fr}.metrics{flex-basis:100%}.time-controls{margin-left:auto}.map-info{display:none}.content h2{font-size:16px}.mobile-only{display:block}} 
 @media(max-height:500px) and (orientation:landscape){header{display:grid;grid-template-columns:max-content 1fr;gap:3px 8px;padding:4px 7px;min-height:0}header h1{font-size:12px}.metrics{gap:3px 9px;flex-wrap:nowrap;justify-content:space-between}.metric small{font-size:8px}.metric b{font-size:10px}.time-controls{grid-column:1 / -1;justify-content:flex-end;gap:4px;margin:0}.time-controls b{font-size:11px}.time-controls button{font-size:10px;min-height:23px;padding:2px 7px}.side{width:44%;max-width:none}.tabs button{font-size:10px;min-height:30px;padding:4px}.content{padding:7px}.content h2{font-size:17px}.statgrid{gap:4px}.stat{padding:4px 5px}.stat b{font-size:12px}.stat small{font-size:9px}.item{padding:6px}.map-actions{top:5px;left:5px;gap:3px}.map-actions button{min-height:26px;padding:3px 6px}.map-actions label{font-size:10px}.map-hint{bottom:26px;font-size:10px}.map-info{font-size:8px}} 
 .map-diplomacy{position:absolute;bottom:29px;right:8px;pointer-events:none;max-width:90%}.map-diplomacy:not([hidden])+.map-hint{bottom:68px}.map-diplomacy .dip-legend{margin:0;background:#fffdf1dd}.dip-legend{display:flex;gap:8px;flex-wrap:wrap;padding:6px 7px;background:#fffdf1;border:1px solid #aeb9ad;border-radius:5px;font-size:11px;margin:7px 0}.dip-legend span{display:inline-flex;gap:3px;align-items:center}.dip-group{margin:8px 0;padding:6px 8px;border:1px solid var(--line);border-radius:5px}.dip-group strong{display:block;margin-bottom:4px}.dip-group div{line-height:1.6}@media(max-height:500px) and (orientation:landscape){#content h2{font-size:16px;margin:4px 0}#content h3{font-size:13px;margin:9px 0 4px}#content .item{padding:6px;margin:5px 0}#content .statgrid{gap:4px}#content .statgrid>div{padding:4px}}@media(max-width:800px){.dip-legend{font-size:9px;gap:4px}.tabs button{font-size:9px;padding:4px 3px}.metrics{gap:5px}.metric b{font-size:10px}}.subtabs258{display:flex;flex-wrap:wrap;gap:4px;margin:7px 0 10px}.subtabs258 button.active,.subtabs258 button.active:hover{background:#334538;color:#fff;border-color:#334538}.subtabs258 button{font-size:12px;flex:1;white-space:nowrap}.subunit258{border:1px solid var(--line);padding:7px;margin:7px 0;border-radius:4px}#tabs button{flex:1 0 auto}.item .field select{max-width:70%}input#xPersonFilter{max-width:100%;border:1px solid var(--line);border-radius:5px}@media(max-height:500px) and (orientation:landscape){.subtabs258 button{font-size:10px;min-height:27px;padding:3px 6px}}@media(max-width:800px){#tabs button{font-size:10px;padding:3px 4px}} @media(max-width:600px){.time-controls{flex-wrap:wrap;justify-content:flex-end}.time-controls button{white-space:nowrap}}
@@ -289,9 +289,9 @@ function buildGame(index,player=null){const sc=S.scenarios[index],s={index,year:
   let lead=addOfficer(s,name,cl.leader,5,{command:79,politics:75,knowledge:77});
   let adv=leaderNames.has(personKey260(cl.advisor))||advisorNames.has(personKey260(cl.advisor))||personKey260(cl.advisor)===personKey260(cl.leader)?null:addOfficer(s,name,cl.advisor,4,{command:63,politics:81,knowledge:74},/代表|重臣|筆頭家老/.test(cl.advisor));if(adv)advisorNames.add(personKey260(cl.advisor));
   const historical=[];
-  for(const [n,start,end,type,tier] of S.officerRoster?.[name]||[]){if(sc.year<+start||sc.year>=+end||usedNames.has(personKey260(n))||reservedBranch288(s,name,n))continue;if(n==='木下藤吉郎'&&[...reserved].some(x=>/羽柴秀吉|豊臣秀吉/.test(x)))continue;usedNames.add(personKey260(n));
+  for(const [n,start,end,type,tier] of S.officerRoster?.[name]||[]){if(!rosterAvailable311(s,n,start,end)||usedNames.has(personKey260(n))||reservedBranch288(s,name,n))continue;if(n==='木下藤吉郎'&&[...reserved].some(x=>/羽柴秀吉|豊臣秀吉/.test(x)))continue;usedNames.add(personKey260(n));
     const seed=[...n].reduce((a,c)=>(a+c.charCodeAt(0))>>>0,0);const attr=rosterStats261(n,type,tier,true);
-    historical.push(addOfficer(s,name,n,tier?(tier==='A'?3:2):2+(seed%3===0?1:0),attr));}
+    historical.push(addOfficer(s,name,n,n==='織田信忠'?4:tier?(tier==='A'?3:2):2+(seed%3===0?1:0),attr));}
   lead.assignment={type:'castle',id:cs[0].id};cs[0].governor=lead.id;
   let queue=[...(adv?[adv]:[]),...historical];let assignable=queue.slice(0,Math.ceil(queue.length*.78));
   for(let j=1;j<cs.length;j++){let o=assignable.shift()||addOfficer(s,name,'在地衆・'+castleName(cs[j],s),2,{},true);o.assignment={type:'castle',id:cs[j].id};cs[j].governor=o.id;}
@@ -462,18 +462,46 @@ function installLeader(s,n,p){const cl=addClan(s,n,p);let former=cl.leader;cl.le
 }
 function reservedBranch288(s,clan,name){return clan==='織田家'&&alive(s,'織田信勝家')&&['柴田勝家','林秀貞'].includes(name)}
 function transferRetainers288(s,from,to,names){if(!s.clans[from]||!alive(s,to))return;for(const name of names){const cl=s.clans[from],o=cl.officers.find(v=>!v.fictional&&personKey260(v.name)===personKey260(name));if(!o||isLeader260(cl,o))continue;const dest=s.clans[to];removeOfficer(s,from,o);if(!dest.officers.some(v=>!v.fictional&&personKey260(v.name)===personKey260(name))){const q=addOfficer(s,to,o.name,o.rank,o);const id=q.id;Object.assign(q,o,{id,assignment:null});}if(cl.advisor===o.name)cl.advisor=cl.officers.find(v=>!v.fictional&&!isLeader260(cl,v))?.name||'家中代表';}}
+// v311: retain already recruited officers indefinitely when historical progression is off.
+function historicalLifespan311(s){
+ if(!s.historyOn||s.alt295||s.mode==='自由'||S.scenarios[s.index]?.if292)return false;
+ const done=new Set(s.eventsDone||[]);
+ return S.timeline.some(e=>!e.hidden292&&s.history?.[e.id]&&s.historyOverrides269?.[e.id]!==false&&!done.has(e.id));
+}
+function nobutadaAlive311(s){return !historyOccurred265(s,'hist_1582_6_186')&&!s.x258?.dead260?.[personKey260('織田信忠')]}
+function rosterAvailable311(s,name,start,end){
+ return s.year>=+start&&(name==='織田信忠'?nobutadaAlive311(s):s.year<+end)
+}
+function killNamedOfficer311(s,name){
+ const key=personKey260(name);(s.x258.dead260??={})[key]=true;
+ for(const [n,cl] of Object.entries(s.clans)){
+  for(const o of [...cl.officers])if(!o.fictional&&personKey260(o.name)===key)removeOfficer(s,n,o);
+  if(personKey260(cl.advisor)===key)cl.advisor=cl.officers.find(o=>!o.fictional&&!isLeader260(cl,o))?.name||'家中代表';
+  if(cl.x258)councilClean258(s,cl);
+ }
+ for(const k of ['ronin','captives'])s.x258[k]=(s.x258[k]||[]).filter(o=>personKey260(o.name)!==key);
+ log(s,name+'が本能寺の変で死去。','史実')
+}
+function migrateNobutada311(s){
+ const key=personKey260('織田信忠'),cl=s.clans['織田家'];
+ if(s.year<1570||!cl||!alive(s,'織田家')||!nobutadaAlive311(s))return;
+ const names=[...Object.values(s.clans).flatMap(c=>c.officers),...(s.x258.ronin||[]),...(s.x258.captives||[])];
+ if(!names.some(o=>!o.fictional&&personKey260(o.name)===key)){
+  const o=addOfficer(s,'織田家','織田信忠',4,rosterStats261('織田信忠','軍','A',true));officerExtra258(o);o.family258=true
+ }
+}
 function syncRoster(s){const active=new Set(Object.values(s.castles).map(c=>c.owner));let people=new Map();
- for(const n of active){const cl=s.clans[n];for(const o of [...cl.officers]){if(o.fictional||o.name===cl.leader||o.name===cl.advisor)continue;const matches=(S.officerRoster[n]||[]).filter(x=>x[0]===o.name);if(matches.length&&matches.every(x=>s.year>=+x[2]))removeOfficer(s,n,o)}}
+ if(historicalLifespan311(s))for(const n of active){const cl=s.clans[n];for(const o of [...cl.officers]){if(o.fictional||o.name===cl.leader||o.name===cl.advisor||o.name==='織田信忠')continue;const matches=(S.officerRoster[n]||[]).filter(x=>x[0]===o.name);if(matches.length&&matches.every(x=>s.year>=+x[2]))removeOfficer(s,n,o)}}
  for(const n of active)for(const o of s.clans[n].officers.filter(o=>!o.fictional)){const key=personKey260(o.name),prev=people.get(key),lead=isLeader260(s.clans[n],o);if(!prev)people.set(key,[n,o,lead]);else if(lead&&!prev[2]){removeOfficer(s,prev[0],prev[1]);people.set(key,[n,o,true])}else if(!lead||prev[0]===n)removeOfficer(s,n,o)}
  let names=new Set([...people.keys(),...(s.x258?.ronin||[]).map(o=>personKey260(o.name)),...(s.x258?.captives||[]).map(o=>personKey260(o.name)),...Object.keys(s.x258?.dead260||{})]);
- for(const n of active){const cl=s.clans[n];for(const [name,start,end,type,tier] of S.officerRoster[n]||[]){if(s.year<+start||s.year>=+end||names.has(personKey260(name))||reservedBranch288(s,n,name))continue;names.add(personKey260(name));let seed=[...name].reduce((a,x)=>a+x.charCodeAt(0),0);let stat=rosterStats261(name,type,tier,false);addOfficer(s,n,name,tier==='A'?3:2,stat);if(n===s.player)log(s,name+'が仕官しました。','人事')}}
+ for(const n of active){const cl=s.clans[n];for(const [name,start,end,type,tier] of S.officerRoster[n]||[]){if(!rosterAvailable311(s,name,start,end)||names.has(personKey260(name))||reservedBranch288(s,n,name))continue;names.add(personKey260(name));let seed=[...name].reduce((a,x)=>a+x.charCodeAt(0),0);let stat=rosterStats261(name,type,tier,false);const o=addOfficer(s,n,name,name==='織田信忠'?4:tier==='A'?3:2,stat);if(name==='織田信忠'){officerExtra258(o);o.family258=true}if(n===s.player)log(s,name+'が仕官しました。','人事')}}
 }
 function addNewRoster261(s){
   const active=Object.keys(s.clans).filter(n=>alive(s,n));
   const names=new Set([...active.flatMap(n=>s.clans[n].officers.filter(o=>!o.fictional).map(o=>personKey260(o.name))),...(s.x258.ronin||[]).map(o=>personKey260(o.name)),...(s.x258.captives||[]).map(o=>personKey260(o.name)),...Object.keys(s.x258.dead260||{})]);
   for(const n of active)for(const [name,start,end,type,tier] of S.officerRoster[n]||[]){
     const key=personKey260(name);
-    if(!tier||s.year<+start||s.year>=+end||names.has(key))continue;
+    if(!tier||!rosterAvailable311(s,name,start,end)||names.has(key))continue;
     names.add(key);
     officerExtra258(addOfficer(s,n,name,tier==='A'?3:2,rosterStats261(name,type,tier,true)));
   }
@@ -681,6 +709,7 @@ function processHistory(s){if(s.pendingChoice269)return;runMori295(s);for(const 
       if(s.x258){(s.x258.dead260??={})[personKey260(former)]=true;for(const k of ['ronin','captives'])s.x258[k]=s.x258[k].filter(o=>personKey260(o.name)!==personKey260(former));}
    }
  }
+ if(e.id==='hist_1582_6_186')killNamedOfficer311(s,'織田信忠');
  for(const [from,to,names] of e.retainerTransfers288||[])transferRetainers288(s,from,to,names);
  for(const [a,b] of e.releaseSubjects301||[])if(s.overlords[a]===b)releaseSubject306(s,a);
  for(const [a,b] of (s.takedaRevival304&&e.id===HONNOJI304?[]:e.subjects||[]))if(b==null)releaseSubject306(s,a);else if(alive(s,a)&&alive(s,b)&&a!==b&&rootLord(s,b)!==a){assignSubject306(s,a,rootLord(s,b));for(const k of Object.keys(s.relations))if(k.split('|').includes(a)&&s.relations[k].type!=='停戦')delete s.relations[k]}
@@ -770,10 +799,11 @@ function pauseChoice269(s){if(s===st){stop();saveAuto();render()}}
 function tick(s){
  if(!s)return;if(s.pendingChoice269){pauseChoice269(s);return}
  if(!alive(s,s.player)){stop();return}
- processHistory(s);if(s.pendingChoice269){pauseChoice269(s);return}if(s.week===0&&s.monthlyPending269){delete s.monthlyPending269;monthly(s);}
+ processHistory(s);if(s.pendingChoice269){pauseChoice269(s);return}autoAbsorb311(s);if(s.week===0&&s.monthlyPending269){delete s.monthlyPending269;monthly(s);}
  if(!alive(s,s.player)){stop();saveAuto();render();return}
  const income=weeklyIncome280(s,s.player);s.clans[s.player].gold+=income;for(const d of s.clans[s.player].x258.districts)d.gold+=weeklyShare307(districtIncome307(s,s.player,d),s.week);s.weeklyTotal280=(s.weeklyTotal280||0)+income;advanceArmies(s);completeWeekly280(s);s.week++;
  if(s.week>=4){s.week=0;if(++s.month===13){s.month=1;s.year++}s.monthlyPending269=true;processHistory(s);if(s.pendingChoice269){pauseChoice269(s);return}delete s.monthlyPending269;monthly(s)}
+ autoAbsorb311(s);
  if(!alive(s,s.player)){stop();log(s,'自勢力が滅亡しました。','終了')}
  if(s.pauseForBattle){s.pauseForBattle=false;s.interruptMonth=true;stop()}if(s.pauseLabor280){s.pauseLabor280=false;stop()}applyCheats266(s);refreshTick302()
 }
@@ -801,11 +831,11 @@ function play(speed){
 document.addEventListener('pointerdown',e=>{if(e.target.closest?.('#timeControls,#scenarioBack,#tabs,#content,#metrics,#troopDetails309'))uiHold302=performance.now()+500},true);
 document.addEventListener('pointerup',e=>{if(e.target.closest?.('#timeControls,#scenarioBack,#tabs,#content,#metrics,#troopDetails309'))uiHold302=performance.now()+180},true);
 window.addEventListener('pagehide',()=>{if(st)saveAuto()});
-function rawSave260(){try{return localStorage.getItem('sengoku309-save')||localStorage.getItem('sengoku308-save')||localStorage.getItem('sengoku307-save')||localStorage.getItem('sengoku306-save')||localStorage.getItem('sengoku305-save')||localStorage.getItem('sengoku304-save')||localStorage.getItem('sengoku303-save')||localStorage.getItem('sengoku302-save')||localStorage.getItem('sengoku301-save')||localStorage.getItem('sengoku281-save')||localStorage.getItem('sengoku280-save')||localStorage.getItem('sengoku279-save')||localStorage.getItem('sengoku278-save')||localStorage.getItem('sengoku277-save')||localStorage.getItem('sengoku276-save')}catch(e){return null}}
+function rawSave260(){try{return localStorage.getItem('sengoku311-save')||localStorage.getItem('sengoku310-save')||localStorage.getItem('sengoku309-save')||localStorage.getItem('sengoku308-save')||localStorage.getItem('sengoku307-save')||localStorage.getItem('sengoku306-save')||localStorage.getItem('sengoku305-save')||localStorage.getItem('sengoku304-save')||localStorage.getItem('sengoku303-save')||localStorage.getItem('sengoku302-save')||localStorage.getItem('sengoku301-save')||localStorage.getItem('sengoku281-save')||localStorage.getItem('sengoku280-save')||localStorage.getItem('sengoku279-save')||localStorage.getItem('sengoku278-save')||localStorage.getItem('sengoku277-save')||localStorage.getItem('sengoku276-save')}catch(e){return null}}
 function priorSave263(){try{return !!(localStorage.getItem('sengoku275-save')||localStorage.getItem('sengoku274-save')||localStorage.getItem('sengoku273-save')||localStorage.getItem('sengoku272-save')||localStorage.getItem('sengoku271-save')||localStorage.getItem('sengoku270-save'))}catch(e){return false}}
 function hasSave(){try{return !!rawSave260()}catch(e){return false}}
-function saveAuto(){if(!st)return;try{localStorage.setItem('sengoku309-save',JSON.stringify(st))}catch(e){console.warn('save',e)}}
-function resume(){try{const s=JSON.parse(rawSave260()||'null');if(!validateSave279(s))return false;st=init258(migrateSave279(s));troopOpen309=false;editCastles282=[];mapPick280=null;st.x258.version=309;dipTarget=null;dipPage277='交渉';preview=null;scenarioIndex=s.index;selected=s.clans[s.player]?.home;tab='城・郡';mapDirty=true;$('content').scrollTop=0;saveAuto();render();if(touchMap278()&&selected)focusCastle(selected);return true}catch(e){return false}}
+function saveAuto(){if(!st)return;try{localStorage.setItem('sengoku311-save',JSON.stringify(st))}catch(e){console.warn('save',e)}}
+function resume(){try{const s=JSON.parse(rawSave260()||'null');if(!validateSave279(s))return false;st=init258(migrateSave279(s));troopOpen309=false;editCastles282=[];mapPick280=null;st.x258.version=311;dipTarget=null;dipPage277='交渉';preview=null;scenarioIndex=s.index;selected=s.clans[s.player]?.home;tab='城・郡';mapDirty=true;$('content').scrollTop=0;saveAuto();render();if(touchMap278()&&selected)focusCastle(selected);return true}catch(e){return false}}
 function begin(){if(!chosen)return;troopOpen309=false;stop();st=buildGame(scenarioIndex,chosen);preview=null;selected=st.clans[chosen].home;tab='城・郡';factionFocus=null;mapDirty=true;saveAuto();$('content').scrollTop=0;render();if((touchMap278()||cssH<520)&&selected)focusCastle(selected)}
 function startSelection(){troopOpen309=false;panelClosed279=false;districtDraft279=null;mapPick280=null;editCastles282=[];dipTarget=null;dipPage277='交渉';cancelArmyOrder271();motion271={start:0,duration:0};stop();st=null;closeModal();chosen=null;selected=null;factionFocus=null;preview=buildGame(scenarioIndex);tab='城・郡';mapDirty=true;$('content').scrollTop=0;render();fitMap()}
 function updateScenario(i){scenarioIndex=Number(i);startSelection()}
@@ -856,7 +886,7 @@ function renderHeader(){const s=current();if(!s)return;const title=st?st.player:
  if(clock.dataset.mode302!==mode){clock.innerHTML='<b></b>'+(st?button('stop','停止')+[1,2,4,8].map(v=>button('play',v+'倍',String(v))).join(''):'');clock.dataset.mode302=mode}
  clock.querySelector('b').textContent=st?fmtDate(st.year,st.month,st.week):fmtDate(s.year,s.month);
  for(const b of clock.querySelectorAll('button'))b.disabled=b.dataset.act==='stop'?!running:running===Number(b.dataset.arg);$('home').disabled=!st;$('home').hidden=!st}
-function startPanel(){const s=preview;let h='<h2>開始年代 <small style="font-size:11px;color:#807a6b;font-weight:normal">v309</small></h2><select class="scenario-select" id="scenarioSelect">'+S.scenarios.map((x,i)=>({x,i})).sort((a,b)=>a.x.year-b.x.year||a.x.month-b.x.month).map(({x,i})=>'<option value="'+i+'" '+(i===scenarioIndex?'selected':'')+'>'+x.year+'年'+x.month+'月　'+esc(x.name+(x.if292?'（仮想）':''))+'</option>').join('')+'</select>';
+function startPanel(){const s=preview;let h='<h2>開始年代 <small style="font-size:11px;color:#807a6b;font-weight:normal">v311</small></h2><select class="scenario-select" id="scenarioSelect">'+S.scenarios.map((x,i)=>({x,i})).sort((a,b)=>a.x.year-b.x.year||a.x.month-b.x.month).map(({x,i})=>'<option value="'+i+'" '+(i===scenarioIndex?'selected':'')+'>'+x.year+'年'+x.month+'月　'+esc(x.name+(x.if292?'（仮想）':''))+'</option>').join('')+'</select>';
  if(chosen){const cl=s.clans[chosen],a=clanStats(s,chosen);h+='<div class="row"><strong>'+swatch(s,chosen)+esc(chosen)+'</strong>'+button('begin','開始','','','primary')+'</div>'+leaderLine305(cl)+treatySummary305(s,chosen)+'<div class="muted">'+nf(a.koku)+'石・'+a.castles+'城</div>'}
  return h}
 function courtPanel(){const s=st,n=s.player,cl=getPlayer(),g=shogun(s),q=cl.court,goal=nextOffice(cl),role=nextPost(cl);
@@ -1096,7 +1126,7 @@ const isHistorical258=s=>s.mode==='史実'&&s.historyOn&&!!upcoming(s)&&!!s.hist
 function officerExtra258(o){if(!o)return;if(o.trait258===undefined){const h=hash258(o.name);o.trait258=ATTR258[h%ATTR258.length][0];o.valor=clamp(Math.round((o.command*2+o.knowledge)/3)+(h%13)-6,25,100);o.ambition=25+h%65;o.affinity=h%6;o.family258=false;o.gift258=null}}
 function clanExtra258(cl){if(cl.x258)return cl.x258;return cl.x258={chief:null,magistrates:[],retiredCouncil:[],districts:[],nextDistrict:1,policyQueue:{},policyLevels:{...cl.policy},policySuspended:[],items:[],horses:0,guns:0,seasonKey:-1,tradeLeft:4500,price:1.0,proposals:[],intelligence:{},influence:0,goals:{},war:null,familySeats:2,nextProposal:1,negotiations:{},tribute:{}}}
 function castleExtra258(s,c){if(c.x258)return c.x258;let h=hash258(c.id);return c.x258={district:null,governance:1,unrest:0,defense:false,works:0,market:0,warehouse:0,stable:0,forge:0,landmark:h%9===0?['港市','寺社領','宿場','鉱山町'][h%4]:null,local:h%3===0?{name:SS[c.id].name.replace(/城|館|御坊/g,'')+'在地衆',loyalty:35+h%31,men:250+h%400,cap:900,absorbed:false,owner:c.owner}:null}}
-function init258(s){reconcileSubjects306(s);const oldVersion282=s.x258?.version;if(oldVersion282&&oldVersion282<307){for(const [key,q] of Object.entries(s.relations)){if(q.type==='婚姻')q.end=0;if(['徳川家','松平家'].some(n=>key===keyPair('織田家',n))&&q.type==='同盟'&&s.year>=1562){q.type='婚姻';q.end=0}}}const v259=s.x258?.version===259,migrate=[259,260].includes(s.x258?.version);if(!s.x258)s.x258={version:309,ronin:[],captives:[],sieges:{},war:null,calendar:'',nextPerson:1,won:false,claimed:{}};for(const c of Object.values(s.castles)){castleExtra258(s,c);if([280,281].includes(oldVersion282)&&s.laborSpent280&&s.player&&direct272(s,s.player,c)){for(const p of projects281(c))if(p.labor282===undefined)p.labor282=1;}c.counties.forEach(i=>{const q=s.counties[i];q.control258??=85+hash258(CNT[i].name)%16})}for(const cl of Object.values(s.clans)){clanExtra258(cl);for(const d of cl.x258.districts){delete d.remit;d.gold=Math.max(0,Number(d.gold)||0);d.horses=Math.max(0,Number(d.horses)||0);d.guns=Math.max(0,Number(d.guns)||0);if(!['勢力攻撃','軍団支援'].includes(d.mode)){d.mode='勢力攻撃';d.target=null}}for(const o of cl.officers)officerExtra258(o);let lead=cl.officers.find(o=>o.name===cl.leader);if(lead)lead.family258=true}if(migrate){if(v259)repairRoster260(s);addNewRoster261(s);}s.x258.version=309;if(!s.x258.editor&&s.cheats266)for(const k of Object.keys(s.cheats266))s.cheats266[k]=false;return s}
+function init258(s){reconcileSubjects306(s);const oldVersion282=s.x258?.version;if(oldVersion282&&oldVersion282<307){for(const [key,q] of Object.entries(s.relations)){if(q.type==='婚姻')q.end=0;if(['徳川家','松平家'].some(n=>key===keyPair('織田家',n))&&q.type==='同盟'&&s.year>=1562){q.type='婚姻';q.end=0}}}const v259=s.x258?.version===259,migrate=[259,260].includes(s.x258?.version);if(!s.x258)s.x258={version:311,ronin:[],captives:[],sieges:{},war:null,calendar:'',nextPerson:1,won:false,claimed:{}};for(const c of Object.values(s.castles)){castleExtra258(s,c);if([280,281].includes(oldVersion282)&&s.laborSpent280&&s.player&&direct272(s,s.player,c)){for(const p of projects281(c))if(p.labor282===undefined)p.labor282=1;}c.counties.forEach(i=>{const q=s.counties[i];q.control258??=85+hash258(CNT[i].name)%16})}for(const cl of Object.values(s.clans)){clanExtra258(cl);for(const d of cl.x258.districts){delete d.remit;d.gold=Math.max(0,Number(d.gold)||0);d.horses=Math.max(0,Number(d.horses)||0);d.guns=Math.max(0,Number(d.guns)||0);if(!['勢力攻撃','軍団支援'].includes(d.mode)){d.mode='勢力攻撃';d.target=null}}for(const o of cl.officers){officerExtra258(o);if(o.name==='織田信忠')o.family258=true}let lead=cl.officers.find(o=>o.name===cl.leader);if(lead)lead.family258=true}if(migrate){if(v259)repairRoster260(s);addNewRoster261(s);}if(oldVersion282&&oldVersion282<311)migrateNobutada311(s);s.x258.version=311;if(!s.x258.editor&&s.cheats266)for(const k of Object.keys(s.cheats266))s.cheats266[k]=false;return s}
 function activePolicy258(cl,name){return cl?.policy?.[name]||0}
 function district258(s,c){return s.clans[c?.owner]?.x258?.districts.find(d=>d.id===c?.x258?.district)||null}
 function baseSeat258(s,n,c){return c.id===s.clans[n]?.home||district258(s,c)?.home===c.id}
@@ -1115,7 +1145,7 @@ function updateGovernance258(s,n){
  }
  for(const c of cs){const assigned=c.x258.district;let d=district258(s,c),range=3+activePolicy258(cl,'地方分権'),dist=d?(d.reach[c.id]??99):(dh[c.id]??99);
   if(assigned&&!d){c.x258.district=null;mapDirty=true}
-  if(d&&!d.manual270&&dist>range+2){c.x258.district=null;dist=dh[c.id]??99;mapDirty=true}
+  if(d&&!d.manual270&&Number.isFinite(d.reach[c.id])&&dist>range+2){c.x258.district=null;dist=dh[c.id]??99;mapDirty=true}
   // Distant delegated castles stay assigned. They retain a reasonable governance floor.
   c.x258.governance=dist<=range?1:Math.max(d?.manual270?.8:.5,1-(dist-range)*.075)
  }
@@ -1153,25 +1183,91 @@ function districtFrontier308(s,n,cs){
 }
 // A corps calls up every reachable non-defending garrison, up to its actual food capacity.
 function districtMobilization309(c){return Math.max(0,Math.floor(Math.min(c.troops,c.food*4)))}
-function districtOrders307(s,n){const cl=s.clans[n],x=cl.x258;for(const d of x.districts){const cs=owned(s,n).filter(c=>district258(s,c)===d);if(!cs.length)continue;
- if(!s.ai||n!==s.player&&isHistorical258(s))continue;
- const us=s.armies.filter(a=>a.owner===n&&unitAccount307(s,n,a)===d.id),attacks=us.filter(a=>intent271(a)==='attack'&&['集結中','集結待機','移動','攻城','野戦'].includes(a.phase)&&canAttack(s,n,s.castles[a.target]));
- // A corps with an active offensive reinforces that same objective rather than starting a second war.
- const active=attacks.length?[...new Set(attacks.map(a=>a.target))].sort((a,b)=>sum(attacks.filter(u=>u.target===b),u=>u.n)-sum(attacks.filter(u=>u.target===a),u=>u.n))[0]:null;
- if(us.length&&!active)continue;
- const mode=d.mode;let candidates=[];
- if(active){candidates=[s.castles[active]]}
- else if(mode==='軍団支援'){const ally=x.districts.find(v=>v.id===d.target&&v!==d);if(!ally)continue;const help=s.armies.filter(a=>a.owner===n&&unitAccount307(s,n,a)===ally.id&&intent271(a)==='attack'&&['集結中','集結待機','移動','攻城','野戦'].includes(a.phase));candidates=[...new Set(help.map(a=>a.target))].map(k=>s.castles[k]).filter(t=>canAttack(s,n,t)&&relation(s,n,t.owner)==='敵対')}
- else if(mode==='勢力攻撃'){initTargets307(s,d);candidates=d.targetClans307.length?districtTargets280(s,d).map(k=>s.castles[k]).filter(t=>canAttack(s,n,t)):districtFrontier308(s,n,cs);
- if(n!==s.player){candidates=candidates.filter(t=>t.owner!==s.player||clanStats(s,n).koku>=clanStats(s,s.player).koku);if(candidates.some(t=>t.owner!==s.player))candidates=candidates.filter(t=>t.owner!==s.player)}}
- else continue;
- // Do not empty a castle already being besieged, or one explicitly assigned to defense.
- const available=cs.filter(c=>c.troops>=100&&c.food>=100&&c.role!=='守備'&&!hasSiege(s,c)&&districtMobilization309(c)>=100);
- if(!available.length)continue;
- const scored=candidates.map(t=>{const src=available.map(c=>({c,route:path(s,c.id,t.id,n)})).filter(v=>v.route&&(n===s.player||v.route.length<=7)).sort((a,b)=>a.route.length-b.route.length||b.c.troops-a.c.troops);const men=sum(src,v=>districtMobilization309(v.c));const allied=sum(s.armies.filter(a=>a.owner===n&&a.target===t.id&&intent271(a)==='attack'),a=>a.n);return {t,src,men,score:(men+allied)/(t.troops+t.hp*.35+100),ok:src.length&&men>=200&&men+allied>=t.troops*1.10+100}}).filter(v=>active||mode==='軍団支援'?v.src.length&&v.men>=100:v.ok).sort((a,b)=>b.score-a.score);
- const best=scored[0];if(!best)continue;
- if(order(s,n,best.t,best.src.map(v=>v.c.id),1,'包囲',true,active?'direct':'auto',d.id)){log(s,districtName272(s,n,d)+'が'+(active?'増援':mode==='軍団支援'?'支援':'攻略')+'のため'+castleName(best.t,s)+'へ出陣。','軍団')}
- }}
+// v310: a corps can operate independently in each route-connected region.
+// Use the same friendly transit rules as path(); hostile/neutral castles cannot
+// connect two regions, but direct holdings, other corps, and friendly allies can.
+function districtRouteRegions310(s,n){
+ const byCastle=new Map();let next=0;
+ for(const seed of owned(s,n)){if(byCastle.has(seed.id))continue;const id=next++,queue=[seed.id];byCastle.set(seed.id,id);
+  for(let i=0;i<queue.length;i++)for(const k of s.castles[queue[i]]?.adj||[]){if(!byCastle.has(k)&&friendly271(s,n,s.castles[k])){byCastle.set(k,id);queue.push(k)}}
+ }
+ return byCastle
+}
+// The road graph contains castle connections, not named historical highway geometry.
+function districtRoutes311(s,n,cs){
+ const result=new Map(),max=n===s.player?Infinity:7;
+ for(const c of cs){
+  const seen=new Set([c.id]),q=[[c.id]];
+  for(let i=0;i<q.length;i++){
+   const route=q[i];if(route.length>=max)continue;
+   for(const k of s.castles[route.at(-1)]?.adj||[]){
+    if(seen.has(k))continue;seen.add(k);const t=s.castles[k];if(!t)continue;const next=[...route,k];
+    if(friendly271(s,n,t)){q.push(next);continue}
+    if(canAttack(s,n,t)){if(!result.has(k))result.set(k,[]);result.get(k).push({c,route:next})}
+   }
+  }
+ }
+ for(const rows of result.values())rows.sort((a,b)=>a.route.length-b.route.length||b.c.troops-a.c.troops);
+ return result
+}
+function districtPriority311(s,n,t,regions,sizes){
+ const size=sizes.get(t.owner)||{koku:0,castles:0},own=sizes.get(n)||{koku:0};
+ // 3 castles / 100,000 koku, or a modest house far smaller than its opponent.
+ const small=size.castles<=3||size.koku<=100000||(size.koku<=300000&&size.koku*4<=own.koku);
+ const adjacentRegions=new Set(t.adj.map(k=>regions.get(k)).filter(k=>k!==undefined));
+ const borders=new Set(t.adj.map(k=>SS[k]?.kuni||SS[k]?.pid).filter(k=>k&&k!==(SS[t.id]?.kuni||SS[t.id]?.pid)));
+ const hub=landmarkBonus291(s,t),important=adjacentRegions.size>=2||t.adj.length>=5||borders.size>=2||hub>=60;
+ const strategic=(adjacentRegions.size>=2?30:0)+borders.size*5+t.adj.length*2+Math.min(12,hub/20);
+ return {tier:small?0:important?1:2,koku:size.koku,strategic}
+}
+function districtOrders307(s,n){
+ const cl=s.clans[n],x=cl.x258;if(!s.ai||n!==s.player&&isHistorical258(s)||!x.districts.length)return;
+ const all=owned(s,n),regions=districtRouteRegions310(s,n),sizes=new Map();
+ for(const c of Object.values(s.castles)){if(!sizes.has(c.owner))sizes.set(c.owner,{koku:0,castles:0});const a=sizes.get(c.owner);a.koku+=stats(s,c).koku;a.castles++}
+ const forceRegion=a=>regions.get(a.at)??regions.get(a.origin)??regions.get(a.from)??regions.get(a.rally);
+ const offensive=a=>intent271(a)==='attack'&&['集結中','集結待機','移動','攻城','野戦'].includes(a.phase)&&canAttack(s,n,s.castles[a.target]);
+ for(const d of x.districts){
+  const groups=new Map();for(const c of all){if(district258(s,c)!==d)continue;const r=regions.get(c.id);if(!groups.has(r))groups.set(r,[]);groups.get(r).push(c)}
+  for(const [r,cs] of groups){
+   // A battle, rally or relief operation in a different enclave does not hold up this one.
+   const available=cs.filter(c=>c.troops>=100&&c.food>=100&&c.role!=='守備'&&!hasSiege(s,c)&&districtMobilization309(c)>=100);
+   if(!available.length)continue;
+   const us=s.armies.filter(a=>a.owner===n&&unitAccount307(s,n,a)===d.id&&forceRegion(a)===r);
+   const routeCache=districtRoutes311(s,n,available);
+   const sources=t=>t&&canAttack(s,n,t)?routeCache.get(t.id)||[]:[];
+   const attacks=us.filter(a=>offensive(a)&&sources(s.castles[a.target]).length);
+   const active=attacks.length?[...new Set(attacks.map(a=>a.target))].sort((a,b)=>sum(attacks.filter(u=>u.target===b),u=>u.n)-sum(attacks.filter(u=>u.target===a),u=>u.n))[0]:null;
+   // Preserve local relief priority, but an inaccessible old attack or retreat
+   // is not an excuse to strand fresh garrisons after a territorial split.
+   if(!active&&us.some(a=>intent271(a)!=='attack'&&intent271(a)!=='return'))continue;
+   const mode=d.mode;let candidates=[];
+   if(active)candidates=[s.castles[active]];
+   else if(mode==='軍団支援'){
+    const ally=x.districts.find(v=>v.id===d.target&&v!==d);if(!ally)continue;
+    const help=s.armies.filter(a=>a.owner===n&&unitAccount307(s,n,a)===ally.id&&offensive(a));
+    candidates=[...new Set(help.map(a=>a.target))].map(k=>s.castles[k]).filter(t=>canAttack(s,n,t)&&relation(s,n,t.owner)==='敵対')
+   }else if(mode==='勢力攻撃'){
+    initTargets307(s,d);candidates=[...routeCache.keys()].map(k=>s.castles[k]).filter(t=>!d.targetClans307.length||d.targetClans307.includes(t.owner))
+   }else continue;
+   candidates=candidates.filter(t=>sources(t).length);
+   if(!active&&mode==='勢力攻撃'&&n!==s.player){
+    candidates=candidates.filter(t=>t.owner!==s.player||(sizes.get(n)?.koku||0)>=(sizes.get(s.player)?.koku||0));
+    if(candidates.some(t=>t.owner!==s.player))candidates=candidates.filter(t=>t.owner!==s.player)
+   }
+   const scored=candidates.map(t=>{
+    const src=sources(t),men=sum(src,v=>districtMobilization309(v.c)),allied=sum(s.armies.filter(a=>a.owner===n&&a.target===t.id&&intent271(a)==='attack'),a=>a.n),defense=t.troops+t.hp*.35+100;
+    const distance=src.length?sum(src,v=>v.route.length-1)/src.length:99,priority=districtPriority311(s,n,t,regions,sizes);
+    // Prefer nearby, adequately supported attacks; avoid piling fresh corps onto
+    // a siege already supplied with more than enough friendly troops.
+    return {t,src,men,...priority,oversupplied:allied>=defense*1.8?1:0,score:(men+Math.min(allied,defense))/defense/(1+distance*.12),ok:src.length&&men>=200&&men+allied>=t.troops*1.10+100}
+   }).filter(v=>active||mode==='軍団支援'?v.src.length&&v.men>=100:v.ok);
+   scored.sort((a,b)=>active||mode==='軍団支援'?b.score-a.score:
+    a.tier-b.tier||a.oversupplied-b.oversupplied||(a.tier===1?b.strategic-a.strategic:a.koku-b.koku)||b.score-a.score||b.strategic-a.strategic);
+   const best=scored[0];if(!best)continue;
+   if(order(s,n,best.t,best.src.map(v=>v.c.id),1,'包囲',true,active?'direct':'auto',d.id))log(s,districtName272(s,n,d)+'が'+(active?'増援':mode==='軍団支援'?'支援':'攻略')+'のため'+castleName(best.t,s)+'へ出陣。','軍団')
+  }
+ }
+}
 
 function proposalMonthly258(s,n){const cl=s.clans[n],x=cl.x258;x.proposals=x.proposals.filter(p=>p.until>=now258(s)&&direct272(s,n,s.castles[p.castle]));if(x.proposals.length>=5||n!==s.player)return;const cs=owned(s,n).filter(c=>!hasSiege(s,c)&&direct272(s,n,c)),c=cs.sort((a,b)=>a.x258.governance-b.x258.governance||a.fort-b.fort)[0];if(!c)return;let kind=c.counties.some(i=>s.counties[i].control258<95)?'掌握':c.training<5?'軍備':plannedLevel281(c,'fort')<7?'普請':'振興';if(x.proposals.some(p=>p.castle===c.id&&p.kind===kind))return;x.proposals.push({id:x.nextProposal++,castle:c.id,kind,until:now258(s)+3,cost:kind==='普請'?700:kind==='軍備'?500:350,by:officer(s,n,c.governor)?.name||cl.leader})}
 function enactProposal258(s,n,id){const cl=s.clans[n],x=cl.x258,p=x.proposals.find(p=>p.id===id);if(!p)return false;const c=s.castles[p.castle];if(!direct272(s,n,c)||hasSiege(s,c)||p.kind==='普請'&&plannedLevel281(c,'fort')>=BUILD281.fort.max||!pay(s,n,cost270(s,n,p.cost),1))return false;if(p.kind==='掌握')c.counties.forEach(i=>s.counties[i].control258=Math.min(100,s.counties[i].control258+15));if(p.kind==='軍備')c.ready=3;if(p.kind==='普請')queueProject281(c,'fort','具申による城郭補強',1);if(p.kind==='振興')c.counties.forEach(i=>s.counties[i].market=Math.min(10,s.counties[i].market+1));let o=officer(s,n,c.governor);if(o)o.merit+=25;x.proposals=x.proposals.filter(q=>q!==p);log(s,p.by+'の具申「'+p.kind+'」を採用。','評定');return true}
@@ -1261,7 +1357,7 @@ const origCapture258=capture;capture=function(s,c,newOwner,byHistory=false){cons
 const origBeginBattle258=beginBattle;beginBattle=function(s,a,b,at){let ok=origBeginBattle258(s,a,b,at);if(ok){for(const x of [...a,...b])army258(s,x);let z=s.battles[s.battles.length-1];z.units258={};for(const n of z.owners)z.units258[n]=battleUnits(s,z,n).length}return ok};
 const origFinishBattle258=finishBattle;finishBattle=function(s,b,winner,reason='決着'){if(b.status!=='進行中')return;const loser=b.owners.find(n=>n!==winner),size=winner&&b.units258?.[loser]||1,impact=size>=4?3:size>=2?2:1;origFinishBattle258(s,b,winner,reason);if(winner&&reason!=='停戦'){pressure258(s,winner,loser,b.at,impact);const w=s.x258.war;if(w?.phase==='戦役'&&w.score[winner]!==undefined&&w.score[loser]!==undefined)w.score[winner]+=impact}};
 resolveBattles=function(s){for(const b of s.battles.filter(b=>b.status==='進行中'))battleRound258(s,b)};
-const origMonthly258=monthly;monthly=function(s){if(s.pendingChoice269)return;processHistory(s);if(s.pendingChoice269)return;init258(s);for(const cl of Object.values(s.clans)){let n=cl.name;if(!alive(s,n))continue;councilClean258(s,cl);updateGovernance258(s,n);season258(s,n);const chief=council258(s,cl).chief;if(chief)cl.gold=Math.max(0,cl.gold-(chief.trait258==='勇将'?45:20));policyMonthly258(s,n)}
+const origMonthly258=monthly;monthly=function(s){if(s.pendingChoice269)return;processHistory(s);if(s.pendingChoice269)return;init258(s);autoAbsorb311(s);for(const cl of Object.values(s.clans)){let n=cl.name;if(!alive(s,n))continue;councilClean258(s,cl);updateGovernance258(s,n);season258(s,n);const chief=council258(s,cl).chief;if(chief)cl.gold=Math.max(0,cl.gold-(chief.trait258==='勇将'?45:20));policyMonthly258(s,n)}
  origMonthly258(s);init258(s);
  for(const cl of Object.values(s.clans)){const n=cl.name;if(!alive(s,n))continue;const x=cl.x258,cs=owned(s,n),p=cl.policy;
  for(const c of cs){let z=c.x258,g=officer(s,n,c.governor),fighting=hasSiege(s,c);if(!fighting){z.unrest=Math.max(0,z.unrest-6-(p['郡政整備']||0)*3);for(const i of c.counties){let q=s.counties[i],o=officer(s,n,q.lord)||g;q.control258=Math.min(100,q.control258+2+Math.floor((o?.politics||30)/25)+(p['郡政整備']||0)*2)}if(z.local&&!z.local.absorbed){z.local.loyalty=Math.min(100,z.local.loyalty+1+Math.floor((g?.politics||40)/30));z.local.men=Math.min(z.local.cap,z.local.men+40)}const eq=equipmentAccount309(s,n,accountId307(s,n,c));if(z.stable)eq.horses+=z.stable*20;if(z.forge&&s.year>=1543)eq.guns+=z.forge*15}}
@@ -1405,9 +1501,9 @@ function change258(t){if(!st)return false;const s=st,n=s.player,cl=getPlayer(),x
 // Administrative tools for the original simulation. All edits require an explicit opt-in.
 const oldHistoryPanel258=historyPanel;
 historyPanel=function(){const s=st,cl=getPlayer(),editing=!!s.x258.editor;if(mapPick280?.mode==='edit')return mapPickPanel280();return '<div class="item"><div class="row"><strong>保存・設定</strong>'+button('xExportSave','保存データ書き出し')+'</div><label class="muted">保存データ読込 <input type="file" id="xImportSave" accept=".json,application/json"></label><div class="field"><label>自由編集モード</label><input type="checkbox" id="xEditor" '+(editing?'checked':'')+'></div>'+(editing?'<p class="muted">自由編集したゲームでは史実イベントの条件が変わる場合があります。</p>'+cheatPanel271(s)+'<div class="field"><span>城の領有</span>'+button('xEditPick280',editCastles282.length?editCastles282.length+'城選択済み（変更）':'城を選択')+'</div>'+button('xEditTransfer','選択した城を領有する','',!editCastles282.length)+'<div class="field"><span>能力編集</span>'+opt258('xEditOfficer',cl.officers.filter(o=>!o.fictional).map(o=>[o.id,o.name]),'','武将を選択')+'</div><div class="field"><span>項目</span>'+opt258('xEditTrait',[['command','統率'],['valor','武勇'],['politics','政務'],['knowledge','知略'],['loyalty','忠誠']],'command','')+'<input id="xEditValue" type="number" value="85" min="0" max="100"></div>'+button('xEditOfficerApply','能力を適用'):'')+'</div>'+oldHistoryPanel258()}
-const origActionExtra258=action258;action258=function(a,v){if(!st)return false;const s=st,cl=getPlayer();if(a==='xExportSave'){try{const url=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='sengoku309_'+s.year+'_'+s.month+'.json';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){alert('保存データを書き出せませんでした。')}return true}
+const origActionExtra258=action258;action258=function(a,v){if(!st)return false;const s=st,cl=getPlayer();if(a==='xExportSave'){try{const url=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='sengoku311_'+s.year+'_'+s.month+'.json';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){alert('保存データを書き出せませんでした。')}return true}
  if(['xEditApply','xEditTransfer','xEditOfficerApply'].includes(a)){if(!s.x258.editor)return true;if(a==='xEditApply'){cl.gold=clamp(Math.floor(Number($('xEditGold').value)||0),0,999999999)}else if(a==='xEditTransfer'){const ids=editCastles282.filter(id=>s.castles[id]&&s.castles[id].owner!==s.player);if(!ids.length||!confirm(ids.length+'城を自勢力の領有にしますか？'))return true;acquireCastles282(s,ids);editCastles282=[]}else{const o=officer(s,s.player,$('xEditOfficer').value),k=$('xEditTrait').value;if(o&&['command','valor','politics','knowledge','loyalty'].includes(k))o[k]=clamp(Math.round(Number($('xEditValue').value)||0),0,100)}log(s,'自由編集を適用。','設定');changed(true);return true}return origActionExtra258(a,v)};
-const origChangeExtra258=change258;change258=function(t){if(!st)return false;if(t.id==='xEditor'){st.x258.editor=t.checked;if(!t.checked){editCastles282=[];if(mapPick280)cancelPick280(false)}if(!t.checked)for(const k of Object.keys(cheatState266(st)))cheatState266(st)[k]=false;changed();return true}if(t.id==='xImportSave'){const file=t.files?.[0];if(!file)return true;file.text().then(raw=>{let s=JSON.parse(raw);if(!validateSave279(s))throw Error('invalid');if(confirm('現在の進行を読み込んだデータに置き換えますか？')){stop();troopOpen309=false;st=init258(migrateSave279(s));troopOpen309=false;editCastles282=[];mapPick280=null;st.x258.version=309;dipTarget=null;dipPage277='交渉';preview=null;scenarioIndex=s.index;selected=s.clans[s.player]?.home;tab='城・郡';mapDirty=true;saveAuto();render();if(touchMap278()&&selected)focusCastle(selected)}}).catch(()=>alert('v301〜v309形式の保存データを読み込めます。'));return true}return origChangeExtra258(t)};
+const origChangeExtra258=change258;change258=function(t){if(!st)return false;if(t.id==='xEditor'){st.x258.editor=t.checked;if(!t.checked){editCastles282=[];if(mapPick280)cancelPick280(false)}if(!t.checked)for(const k of Object.keys(cheatState266(st)))cheatState266(st)[k]=false;changed();return true}if(t.id==='xImportSave'){const file=t.files?.[0];if(!file)return true;file.text().then(raw=>{let s=JSON.parse(raw);if(!validateSave279(s))throw Error('invalid');if(confirm('現在の進行を読み込んだデータに置き換えますか？')){stop();troopOpen309=false;st=init258(migrateSave279(s));troopOpen309=false;editCastles282=[];mapPick280=null;st.x258.version=311;dipTarget=null;dipPage277='交渉';preview=null;scenarioIndex=s.index;selected=s.clans[s.player]?.home;tab='城・郡';mapDirty=true;saveAuto();render();if(touchMap278()&&selected)focusCastle(selected)}}).catch(()=>alert('v301〜v311形式の保存データを読み込めます。'));return true}return origChangeExtra258(t)};
 
 const oldInstallLeader258=installLeader;installLeader=function(s,n,p){const old=s.clans[n]?.leader;const prev=s.clans[n];if(prev&&old&&p.leader&&old!==p.leader&&personKey260(old)===personKey260(p.leader)){const o=prev.officers.find(x=>isLeader260(prev,x));if(o)o.name=p.leader;}
 oldInstallLeader258(s,n,p);const cl=s.clans[n];if(!cl)return;let o=cl.officers.find(o=>o.name===cl.leader);if(o){officerExtra258(o);o.family258=true}if(old&&personKey260(old)!==personKey260(cl.leader)){let x=clanExtra258(cl);x.chief=null;x.magistrates=[];x.retiredCouncil=[];x.familySeats=Math.max(1,x.familySeats)}};
@@ -1523,8 +1619,8 @@ function recordPage277(){
 }
 
 function adjustKoku279(s,n,target,castles=null){const cs=castles||owned(s,n),old=sum(cs,c=>stats(s,c).koku);if(!old)return false;const ratio=target/old;for(const c of cs)for(const i of c.counties)s.counties[i].base=Math.max(1,Math.round(s.counties[i].base*ratio));const delta=target-sum(cs,c=>stats(s,c).koku);if(delta){const c=cs.slice().sort((a,b)=>stats(s,b).koku-stats(s,a).koku)[0],q=s.counties[c.counties.reduce((a,b)=>s.counties[a].base>s.counties[b].base?a:b)];q.base+=delta/(.65+.035*q.farm)}return sum(cs,c=>stats(s,c).koku)===target}
-function validateSave279(s){if(!s?.castles||!s.clans?.[s.player]||![301,302,303,304,305,306,307,308,309].includes(s.x258?.version)||!Number.isInteger(s.index)||!S.scenarios[s.index]||!Array.isArray(s.counties)||s.counties.length!==CNT.length)return false;const ids=new Set(G.assignments[s.index]),legacy=['p69_陸中:ichinoseki','p01_陸奥:tanabu'];const expected=[279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,306,307,308,309].includes(s.x258.version)?ids:new Set([...ids].filter(k=>!legacy.includes(k)));return Object.keys(s.castles).length===expected.size&&Object.values(s.castles).every(c=>expected.has(c.id)&&s.clans[c.owner]&&Array.isArray(c.counties))&&s.counties.every(q=>s.castles[q.castle])}
-function migrateSave279(s){if([279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,306,307,308,309].includes(s.x258.version))return s;const natural=buildGame(s.index),sets=[['p69_陸中:ichinoseki','p69_陸中:2',[319,320]],['p01_陸奥:tanabu','p01_陸奥:0',[337,338]]];
+function validateSave279(s){if(!s?.castles||!s.clans?.[s.player]||![301,302,303,304,305,306,307,308,309,310,311].includes(s.x258?.version)||!Number.isInteger(s.index)||!S.scenarios[s.index]||!Array.isArray(s.counties)||s.counties.length!==CNT.length)return false;const ids=new Set(G.assignments[s.index]),legacy=['p69_陸中:ichinoseki','p01_陸奥:tanabu'];const expected=[279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,306,307,308,309,310,311].includes(s.x258.version)?ids:new Set([...ids].filter(k=>!legacy.includes(k)));return Object.keys(s.castles).length===expected.size&&Object.values(s.castles).every(c=>expected.has(c.id)&&s.clans[c.owner]&&Array.isArray(c.counties))&&s.counties.every(q=>s.castles[q.castle])}
+function migrateSave279(s){if([279,280,281,282,283,284,285,286,287,288,289,290,291,292,293,294,295,296,297,298,299,300,301,302,303,304,305,306,307,308,309,310,311].includes(s.x258.version))return s;const natural=buildGame(s.index),sets=[['p69_陸中:ichinoseki','p69_陸中:2',[319,320]],['p01_陸奥:tanabu','p01_陸奥:0',[337,338]]];
  for(const [id,oldId,is] of sets){const old=s.castles[oldId],dest=copy(natural.castles[id]);if(!old)continue;const oldBase=sum(old.counties,i=>s.counties[i].base),moved=sum(is,i=>s.counties[i].base),f=clamp(moved/Math.max(1,oldBase),0,1);let expected=id.includes('ichinoseki')?(s.year>=1590&&historyOccurred265(s,'hist_1590_8_226')?'伊達家':'葛西家'):'南部家';let lord=old.owner;if(alive(s,expected)&&(id.includes('ichinoseki')?old.owner==='南部家':['浪岡家','大浦家','津軽家','南部家'].includes(old.owner)))lord=expected;
   dest.owner=lord;dest.troops=Math.round(old.troops*f);dest.food=Math.round(old.food*f);old.troops-=dest.troops;old.food-=dest.food;dest.governor=null;dest.x258.district=lord===old.owner?old.x258?.district||null:null;dest.x258.local=null;dest.counties=[...is];s.castles[id]=dest;const gov=addOfficer(s,lord,'在地衆・'+SS[id].name,2,{},true);gov.assignment={type:'castle',id};dest.governor=gov.id;for(const i of is){const q=s.counties[i],o=officer(s,old.owner,q.lord);if(o?.assignment?.type==='county'&&o.assignment.id===i)o.assignment=null;q.castle=id;q.lord=gov.id}old.counties=old.counties.filter(i=>!is.includes(i));}
  const q=s.counties[140],old=s.castles[q.castle],dest=s.castles['p13_武蔵:0'];if(old!==dest){const o=officer(s,old.owner,q.lord);if(o?.assignment?.type==='county'&&o.assignment.id===140)o.assignment=null;old.counties=old.counties.filter(i=>i!==140);dest.counties.push(140);q.castle=dest.id;q.lord=dest.governor;}
@@ -1678,15 +1774,21 @@ function subjectMonths306(s,n){return Math.floor(subjectWeeks306(s,n)/4)}
 function absorbReason306(s,lord,n){
  if(lord===n||!alive(s,lord)||!alive(s,n)||s.overlords[n]!==lord)return '自勢力に直接従属している勢力のみ吸収できます。';
  if(subjectWeeks306(s,n)<48)return '従属から12ヶ月必要です。';
- if(prestige(s,lord)<=prestige(s,n))return '宗主国の威信が相手より高い必要があります。';
+ if(lord!==s.player&&prestige(s,lord)<=prestige(s,n))return '宗主国の威信が相手より高い必要があります。';
  return '';
 }
+function autoAbsorb311(s){
+ if(!s.player||s.pendingChoice269||!alive(s,s.player))return 0;
+ reconcileSubjects306(s);let count=0;
+ for(const [n,lord] of Object.entries(s.overlords)){
+  if(lord===s.player&&s.overlords[n]===lord&&subjectWeeks306(s,n)>=48&&absorbSubject306(s,lord,n))count++;
+ }
+ return count
+}
 function subjectPanel306(s,lord,n){
- if(s.overlords[n]!==lord)return '';
+ if(s.overlords[n]!==lord||lord!==s.player)return '';
  const left=Math.max(0,Math.ceil((48-subjectWeeks306(s,n))/4));
- const reason=absorbReason306(s,lord,n);
- return '<div class="item"><div class="row"><strong>吸収</strong><span>従属 '+subjectMonths306(s,n)+'ヶ月</span></div>'+
- (left?'<div class="muted">吸収可能まで残り'+left+'ヶ月</div>':reason?'<div class="muted">'+esc(reason)+'</div>':button('absorbSubject306','吸収',n,false,'primary'))+'</div>';
+ return '<div class="item"><div class="row"><strong>自動吸収</strong><span>従属 '+subjectMonths306(s,n)+'ヶ月</span></div><div class="muted">'+(left?'自動吸収まで残り'+left+'ヶ月':'次の進行時に自動吸収')+'</div></div>';
 }
 function showAbsorb306(s,n){
  const lord=s.player;if(absorbReason306(s,lord,n))return;
@@ -1799,5 +1901,5 @@ function rendezvous307(s){
 
 startSelection();resizeMap();
 // Automated test interface is intentionally state-only; no external requests, assets, or dependencies.
-window.sengokuTest={accountStats307,directIncome307,districtIncome307,districtBonus309,districtMobilization309,directEquipment309,equipmentAccount309,equip258,troopDetails309,troopLabel307,editDistrict308,districtOrders307,initialGold308,rendezvous307,authority307,weeklyShare307,subjectWeeks306,subjectMonths306,assignSubject306,releaseSubject306,absorbReason306,absorbSubject306,subjectPanel306,titleText292,treatySummary305,queueTakeda304,startTakeda304,finishTakeda304,absorbFull296,moriFirst296,chooseBranch295,runMori295,npc,maybeBranch295,matchingChanges264,ownRoute292,applyTitles292,landmarks291,landmarkBonus291,mizunoBeforeOke284,districtShade283,districtMarker283,treatyLabel,laborCap282,refundProjectLabor282,manualBattle282,manualSiege282,focusBattlePanel282,openBattle282,hostileFronts282,reliefTarget282,reliefSources282,acquireCastles282,construct281,canBuild281,projects281,plannedLevel281,levelLabel281,developCounty281,finishProject279,manualUnit280,weeklyIncome280,completeWeekly280,goodwillGain280,logisticsFactor280,ownTravel280,foodBuy280,districtTargets280,cornered280,truceOffer280,applyTruce280,validateSave279,districtMonthly258,districtDevelop272,direct272,finishHonnojiChoice272,districtName272,order,commandArmy271,armyGroups271,foodDays271,etaDays271,launchRelief271,sendAid,armyColor271,armyInfo271,recall271,playerRelief271,reliefSources271,targetSources,settleCampaigns271,honnojiPreset270,moveHome270,ranking270,rank270,benefit270,finishBenefit270,cost270,dipCost270,districtColorKey270,districtRGB270,leaderCandidates270,districtCandidates270,updateGovernance258,chooseSuccessor269,toggleCheat266,applyCheats266,cheatState266,configureHistory264,init258,policyStart258,policyMonthly258,createDistrict258,assignDistrict258,trade258,transferFood258,local258,localAid258,spy258,negotiation258,goals258,action258,battleRound258,siegeRound258,siegeGroups258,startWar258,warMonthly258,buildGame,stats,clanStats,prestige,processHistory,eventEligibility,courtAction,shogun,renameClan,color,cleanupPolitics,path,order,rallyOptions,beginBattle,retreatBattle,advanceArmies,monthly,capture,relation,setRel,retainers260,personKey260,territoryRGB260,repairRoster260,relationEntry263,declareHostility263,posture263,canNegotiate,canAttack,subNegotiation260,subordinateEligible,subordinateReason259,subordinate,castleName,siteXY,chooseFaction,provinceOf,mapClick,select:(i,c)=>{scenarioIndex=i;startSelection();chooseClan(c);begin();},get state(){return st},get data(){return DATA},get geometryReady(){return !!countyCodes},advance:n=>{for(let i=0;i<n;i++)tick(st)},chooseCastle,countyModal,attackModal,saveAuto};
+window.sengokuTest={districtRoutes311,districtPriority311,historicalLifespan311,syncRoster,rosterAvailable311,autoAbsorb311,districtRouteRegions310,accountStats307,directIncome307,districtIncome307,districtBonus309,districtMobilization309,directEquipment309,equipmentAccount309,equip258,troopDetails309,troopLabel307,editDistrict308,districtOrders307,initialGold308,rendezvous307,authority307,weeklyShare307,subjectWeeks306,subjectMonths306,assignSubject306,releaseSubject306,absorbReason306,absorbSubject306,subjectPanel306,titleText292,treatySummary305,queueTakeda304,startTakeda304,finishTakeda304,absorbFull296,moriFirst296,chooseBranch295,runMori295,npc,maybeBranch295,matchingChanges264,ownRoute292,applyTitles292,landmarks291,landmarkBonus291,mizunoBeforeOke284,districtShade283,districtMarker283,treatyLabel,laborCap282,refundProjectLabor282,manualBattle282,manualSiege282,focusBattlePanel282,openBattle282,hostileFronts282,reliefTarget282,reliefSources282,acquireCastles282,construct281,canBuild281,projects281,plannedLevel281,levelLabel281,developCounty281,finishProject279,manualUnit280,weeklyIncome280,completeWeekly280,goodwillGain280,logisticsFactor280,ownTravel280,foodBuy280,districtTargets280,cornered280,truceOffer280,applyTruce280,validateSave279,districtMonthly258,districtDevelop272,direct272,finishHonnojiChoice272,districtName272,order,commandArmy271,armyGroups271,foodDays271,etaDays271,launchRelief271,sendAid,armyColor271,armyInfo271,recall271,playerRelief271,reliefSources271,targetSources,settleCampaigns271,honnojiPreset270,moveHome270,ranking270,rank270,benefit270,finishBenefit270,cost270,dipCost270,districtColorKey270,districtRGB270,leaderCandidates270,districtCandidates270,updateGovernance258,chooseSuccessor269,toggleCheat266,applyCheats266,cheatState266,configureHistory264,init258,policyStart258,policyMonthly258,createDistrict258,assignDistrict258,trade258,transferFood258,local258,localAid258,spy258,negotiation258,goals258,action258,battleRound258,siegeRound258,siegeGroups258,startWar258,warMonthly258,buildGame,stats,clanStats,prestige,processHistory,eventEligibility,courtAction,shogun,renameClan,color,cleanupPolitics,path,order,rallyOptions,beginBattle,retreatBattle,advanceArmies,monthly,capture,relation,setRel,retainers260,personKey260,territoryRGB260,repairRoster260,relationEntry263,declareHostility263,posture263,canNegotiate,canAttack,subNegotiation260,subordinateEligible,subordinateReason259,subordinate,castleName,siteXY,chooseFaction,provinceOf,mapClick,select:(i,c)=>{scenarioIndex=i;startSelection();chooseClan(c);begin();},get state(){return st},get data(){return DATA},get geometryReady(){return !!countyCodes},advance:n=>{for(let i=0;i<n;i++)tick(st)},chooseCastle,countyModal,attackModal,saveAuto};
 </script></body></html>
